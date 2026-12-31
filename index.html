@@ -147,6 +147,12 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);min
 .wx{display:inline-flex;align-items:center;gap:7px}svg.wi{width:30px;height:30px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.wi .su{stroke:light-dark(#b8791c,#f0c469)}.wi .dr{stroke:light-dark(#2f7199,#8cc3de)}
 .wxh{display:flex;align-items:center;gap:9px;min-height:32px;margin-top:12px}.wxh b{font-size:21px;font-weight:500}.wxh span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wd{display:grid;grid-template-columns:62px 30px minmax(0,1fr) auto;gap:0 10px;align-items:center;min-height:46px;border-top:1px solid var(--line);font-size:15px}
+.tk{fill:none;stroke:light-dark(#1f6f9c,#8cc3de);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.tk.b{stroke:light-dark(#fff,#0f202b);stroke-width:6}.tk.d{stroke-dasharray:5 6}
+.tt{flex:none!important;width:86px;height:64px;border-radius:12px;background:light-dark(rgba(42,97,128,.1),rgba(140,195,222,.1));padding:7px}.tt polyline{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.hp{position:relative;margin-top:22px}.hp svg{display:block;width:100%;height:110px;touch-action:pan-y;cursor:crosshair}.hp span{position:absolute;top:-19px;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap;pointer-events:none}.hp i{position:absolute;top:-2px;bottom:0;width:2px;background:var(--m);pointer-events:none}
+.pk{border-top:1px solid var(--line);padding:8px 0}.pk .chk{margin:0;font-weight:600;min-height:44px}.pk .stars label{font-size:30px;line-height:44px;width:46px}
+.tp{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line);min-height:60px}.tp>div{flex:1;padding:6px 0}.tp .round{border:0;background:none;width:44px}
+ol.how{margin:10px 0 0;padding-left:22px}ol.how li{margin:6px 0}
 .cmp{width:100%;border:0;background:none;padding:9px 0;text-align:left;display:block}.lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0;font-size:15px}
 .photo{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:18px;display:block;margin-bottom:14px}
 </style>
@@ -162,243 +168,243 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);min
 {
 // ---------- Pässe. Höhe, Orte, Steigung und Sperre nach TCS, sonst Wikipedia; Anspruch = eigene Starteinstufung
 // id|Name|m|Kanton|Region|von|nach|max. %|Sperre (Monate)|lat|lon|Kehren,Breite,Steilheit,Ausgesetztheit|Text|Hinweis
-const RAW=`albula|Albulapass|2312|GR|Graubünden|Bergün|La Punt|12|12-5|46.583|9.837|3,3,4,3|Karge Hochebene oben, auf der Bergüner Seite begleitet dich die Albulabahn.
-bernina|Berninapass|2328|GR|Graubünden|Pontresina|Poschiavo|10||46.410|10.019|3,2,3,2|Weite Kurven mit Blick auf Gletscher und die Berninabahn.
-fluela|Flüelapass|2383|GR|Graubünden|Davos|Susch|8|1-5|46.750|9.948|3,2,3,2|Flüssig zu fahren, oben liegen kleine Seen direkt an der Strasse.
-julier|Julierpass|2284|GR|Graubünden|Savognin|Silvaplana|12||46.472|9.728|2,2,3,2|Gut ausgebaut, auf der Passhöhe stehen Reste römischer Säulen.
+const RAW=`albula|Albulapass|2312|GR|Graubünden|Bergün|La Punt|12|12-5|46.584|9.839|3,3,4,3|Karge Hochebene oben, auf der Bergüner Seite begleitet dich die Albulabahn.
+bernina|Berninapass|2328|GR|Graubünden|Pontresina|Poschiavo|10||46.41518|10.01033|3,2,3,2|Weite Kurven mit Blick auf Gletscher und die Berninabahn.
+fluela|Flüelapass|2383|GR|Graubünden|Davos|Susch|8|1-5|46.75|9.94722|3,2,3,2|Flüssig zu fahren, oben liegen kleine Seen direkt an der Strasse.
+julier|Julierpass|2284|GR|Graubünden|Savognin|Silvaplana|12||46.472|9.729|2,2,3,2|Gut ausgebaut, auf der Passhöhe stehen Reste römischer Säulen.
 lenzerheide|Lenzerheidepass|1547|GR|Graubünden|Chur|Tiefencastel|11||46.755|9.555|2,1,3,1|Entspannte Strecke durch Wald und am Heidsee vorbei.
-lukmanier|Lukmanierpass|1914|GR/TI|Graubünden|Disentis|Olivone|9||46.563|8.801|2,2,2,2|Sanfter Übergang ins Tessin, oben mit Stausee.
-maloja|Malojapass|1815|GR|Graubünden|Silvaplana|Chiavenna (I)|9||46.401|9.695|4,2,3,2|Von Osten fast eben, nach Westen fällt die Strasse in engen Kehren ins Bergell ab.
-ofen|Ofenpass|2149|GR|Graubünden|Zernez|Santa Maria Val Müstair|14||46.640|10.292|2,2,3,2|Führt am Schweizerischen Nationalpark vorbei ins Val Müstair.
-bernardino|San-Bernardino-Pass|2065|GR|Graubünden|Hinterrhein|San Bernardino|10|11-5|46.496|9.171|4,3,3,2|Viele Kehren über der Autobahn, oben Granit und ein kleiner See.
-spluegen|Splügenpass|2113|GR|Graubünden|Splügen|Chiavenna (I)|13|11-3|46.505|9.330|5,4,4,4|Kehre an Kehre, auf der italienischen Seite eng und mit Tunnels.
-umbrail|Umbrailpass|2501|GR|Graubünden|Santa Maria Val Müstair|Bormio (I)|12|11-4|46.542|10.433|5,4,4,3|Die höchste Passstrasse der Schweiz, gleich neben dem Stilfserjoch.
-oberalp|Oberalppass|2044|UR/GR|Zentralschweiz|Andermatt|Sedrun||12-4|46.659|8.671|3,2,3,2|Kehren über Andermatt, oben ein See und die Bahn neben der Strasse.
-furka|Furkapass|2429|UR/VS|Zentralschweiz|Realp|Gletsch|11|11-6|46.572|8.415|4,4,3,4|Hochalpin und aussichtsreich, auf der Walliser Seite beim Rhonegletscher.
-gotthard|Gotthardpass|2108|UR/TI|Zentralschweiz|Andermatt|Airolo|9|11-5|46.556|8.567|3,1,3,2|Breite Strasse mit weitem Blick. Die alte Tremola mit Kopfsteinpflaster liegt daneben.
-klausen|Klausenpass|1948|UR/GL|Zentralschweiz|Altdorf UR|Linthal|9|11-5|46.868|8.855|4,3,3,4|Schmal am Fels entlang, dazwischen der weite Urnerboden.
+lukmanier|Lukmanierpass|1914|GR/TI|Graubünden|Disentis|Olivone|9||46.56278|8.80083|2,2,2,2|Sanfter Übergang ins Tessin, oben mit Stausee.
+maloja|Malojapass|1815|GR|Graubünden|Silvaplana|Chiavenna (I)|9||46.40167|9.69539|4,2,3,2|Von Osten fast eben, nach Westen fällt die Strasse in engen Kehren ins Bergell ab.
+ofen|Ofenpass|2149|GR|Graubünden|Zernez|Santa Maria Val Müstair|14||46.63972|10.2925|2,2,3,2|Führt am Schweizerischen Nationalpark vorbei ins Val Müstair.
+bernardino|San-Bernardino-Pass|2065|GR|Graubünden|Hinterrhein|San Bernardino|10|11-5|46.49714|9.17113|4,3,3,2|Viele Kehren über der Autobahn, oben Granit und ein kleiner See.
+spluegen|Splügenpass|2113|GR|Graubünden|Splügen|Chiavenna (I)|13|11-3|46.50556|9.33028|5,4,4,4|Kehre an Kehre, auf der italienischen Seite eng und mit Tunnels.
+umbrail|Umbrailpass|2501|GR|Graubünden|Santa Maria Val Müstair|Bormio (I)|12|11-4|46.54164|10.43321|5,4,4,3|Die höchste Passstrasse der Schweiz, gleich neben dem Stilfserjoch.
+oberalp|Oberalppass|2044|UR/GR|Zentralschweiz|Andermatt|Sedrun||12-4|46.65872|8.6712|3,2,3,2|Kehren über Andermatt, oben ein See und die Bahn neben der Strasse.
+furka|Furkapass|2429|UR/VS|Zentralschweiz|Realp|Gletsch|11|11-6|46.5725|8.415|4,4,3,4|Hochalpin und aussichtsreich, auf der Walliser Seite beim Rhonegletscher.
+gotthard|Gotthardpass|2108|UR/TI|Zentralschweiz|Andermatt|Airolo|9|11-5|46.55917|8.56167|3,1,3,2|Breite Strasse mit weitem Blick. Die alte Tremola mit Kopfsteinpflaster liegt daneben.
+klausen|Klausenpass|1948|UR/GL|Zentralschweiz|Altdorf UR|Linthal|9|11-5|46.86819|8.85546|4,3,3,4|Schmal am Fels entlang, dazwischen der weite Urnerboden.
 susten|Sustenpass|2224|BE/UR|Zentralschweiz|Innertkirchen|Wassen|9|11-6|46.730|8.447|3,2,3,3|Schön gebaute Strasse mit Tunnels und Blick auf den Steingletscher.
-bruenig|Brünigpass|1008|BE/OW|Zentralschweiz|Lungern|Brienzwiler|13||46.757|8.137|2,1,3,1|Kurze Verbindung zwischen Obwalden und dem Berner Oberland, oft viel Verkehr.
-glaubenberg|Glaubenbergpass|1543|LU/OW|Zentralschweiz|Entlebuch|Sarnen|11|11-4|46.898|8.112|3,4,3,2|Ruhige Nebenstrasse durch Moor und Wald.
-glaubenbielen|Glaubenbielenpass|1611|LU/OW|Zentralschweiz|Sörenberg|Giswil|12|11-5|46.819|8.093|4,4,4,3|Die Panoramastrasse mit Blick auf die Obwaldner Seen.
-aecherli|Ächerlipass|1457|OW/NW|Zentralschweiz|Kerns|Dallenwil|16|12-4|46.917|8.325|4,5,5,3|Sehr schmale, steile Bergstrasse. Ausweichstellen nutzen.
-ibergeregg|Ibergeregg|1406|SZ|Zentralschweiz|Schwyz|Oberiberg|10||47.018|8.732|4,3,3,2|Kurvig hinauf mit Blick auf den Vierwaldstättersee und die Mythen.
-pragel|Pragelpass|1548|SZ/GL|Zentralschweiz|Muotathal|Riedern|18|11-6|47.000|8.867|4,5,5,3|Einsam und einspurig, am Ende der Klöntalersee.|Samstags und sonntags gilt auf der Glarner Seite ein Fahrverbot für Motorfahrzeuge. Beachte die Signale vor Ort.
-sattelegg|Sattelegg|1190|SZ|Zentralschweiz|Willerzell|Siebnen|14||47.127|8.847|3,3,3,1|Kurvige Waldstrecke zwischen Sihlsee und Wägital.
-etzel|Etzelpass|950|SZ|Zentralschweiz|Pfäffikon SZ|Einsiedeln|20||47.176|8.760|3,4,5,1|Kurz, aber stellenweise richtig steil, mit Blick auf den Zürichsee.
-grimsel|Grimselpass|2164|BE/VS|Bern|Innertkirchen|Gletsch|11|11-6|46.561|8.338|3,2,3,3|Granit, Stauseen und lange, flüssige Kurven.
-schallenberg|Schallenberg|1167|BE|Bern|Oberei|Schangnau|10||46.826|7.797|3,2,3,1|Bei Töfffahrern sehr beliebt, schöne Kurvenfolge im Emmental.
-gurnigel|Gurnigelpass|1608|BE|Bern|Riggisberg|Zollhaus|12||46.732|7.448|3,3,3,1|Waldstrasse in den Voralpen mit Weitblick Richtung Mittelland.
-jaun|Jaunpass|1509|FR/BE|Bern|Broc|Reidenbach|14||46.592|7.338|4,2,4,2|Enge Kehren auf der Berner Seite, sanfter im Greyerzerland.
+bruenig|Brünigpass|1008|BE/OW|Zentralschweiz|Lungern|Brienzwiler|13||46.75778|8.13778|2,1,3,1|Kurze Verbindung zwischen Obwalden und dem Berner Oberland, oft viel Verkehr.
+glaubenberg|Glaubenbergpass|1543|LU/OW|Zentralschweiz|Entlebuch|Sarnen|11|11-4|46.89241|8.10759|3,4,3,2|Ruhige Nebenstrasse durch Moor und Wald.
+glaubenbielen|Glaubenbielenpass|1611|LU/OW|Zentralschweiz|Sörenberg|Giswil|12|11-5|46.81861|8.09333|4,4,4,3|Die Panoramastrasse mit Blick auf die Obwaldner Seen.
+aecherli|Ächerlipass|1457|OW/NW|Zentralschweiz|Kerns|Dallenwil|16|12-4|46.90515|8.33527|4,5,5,3|Sehr schmale, steile Bergstrasse. Ausweichstellen nutzen.
+ibergeregg|Ibergeregg|1406|SZ|Zentralschweiz|Schwyz|Oberiberg|10||47.0175|8.73333|4,3,3,2|Kurvig hinauf mit Blick auf den Vierwaldstättersee und die Mythen.
+pragel|Pragelpass|1548|SZ/GL|Zentralschweiz|Muotathal|Riedern|18|11-6|46.99917|8.86944|4,5,5,3|Einsam und einspurig, am Ende der Klöntalersee.|Samstags und sonntags gilt auf der Glarner Seite ein Fahrverbot für Motorfahrzeuge. Beachte die Signale vor Ort.
+sattelegg|Sattelegg|1190|SZ|Zentralschweiz|Willerzell|Siebnen|14||47.12722|8.84667|3,3,3,1|Kurvige Waldstrecke zwischen Sihlsee und Wägital.
+etzel|Etzelpass|950|SZ|Zentralschweiz|Pfäffikon SZ|Einsiedeln|20||47.17333|8.77222|3,4,5,1|Kurz, aber stellenweise richtig steil, mit Blick auf den Zürichsee.
+grimsel|Grimselpass|2164|BE/VS|Bern|Innertkirchen|Gletsch|11|11-6|46.56111|8.33667|3,2,3,3|Granit, Stauseen und lange, flüssige Kurven.
+schallenberg|Schallenberg|1167|BE|Bern|Oberei|Schangnau|10||46.82611|7.79722|3,2,3,1|Bei Töfffahrern sehr beliebt, schöne Kurvenfolge im Emmental.
+gurnigel|Gurnigelpass|1608|BE|Bern|Riggisberg|Zollhaus|12||46.7334|7.45277|3,3,3,1|Waldstrasse in den Voralpen mit Weitblick Richtung Mittelland.
+jaun|Jaunpass|1509|FR/BE|Bern|Broc|Reidenbach|14||46.59167|7.33833|4,2,4,2|Enge Kehren auf der Berner Seite, sanfter im Greyerzerland.
 saanenmoeser|Saanenmöser|1279|BE|Bern|Zweisimmen|Saanen|7||46.517|7.312|1,1,2,1|Gemütlicher Übergang vom Simmental ins Saanenland.
-nufenen|Nufenenpass|2478|VS/TI|Wallis|Ulrichen|Airolo|16|11-6|46.477|8.387|4,3,5,4|Steil hinauf, oben Sicht auf die Berner Alpen.
-simplon|Simplonpass|2005|VS|Wallis|Brig|Iselle (I)|9||46.252|8.033|2,1,3,2|Breit ausgebaut mit grossen Brücken, südlich durch die Gondoschlucht.
-bernhard|Grosser St. Bernhard|2469|VS|Wallis|Martigny|Aosta (I)|11|10-6|45.869|7.170|4,3,3,3|Historischer Übergang mit dem bekannten Hospiz.
-sanetsch|Sanetschpass|2252|VS|Wallis|Sion|Sanetsch Stausee||10-6|46.331|7.286|4,4,4,4|Lange, einsame Auffahrt aus dem Rhonetal.|Die Strasse endet beim Stausee. Nach Gsteig führt keine Strasse, du fährst gleich zurück.
-forclaz|Col de la Forclaz|1526|VS|Wallis|Martigny|Le Châtelard VS|12||46.058|7.001|3,1,4,2|Auffahrt durch die Rebberge mit Blick übers Rhonetal, weiter Richtung Chamonix.
-morgins|Pas de Morgins|1371|VS|Wallis|Monthey|Abondance (F)|8||46.250|6.845|4,2,3,2|Viele Kehren über Monthey, dann sanft nach Frankreich.
-pillon|Col du Pillon|1546|VD/BE|Waadt|Les Diablerets|Gstaad|11||46.355|7.207|2,2,3,1|Unter dem Les-Diablerets-Massiv, gut kombinierbar mit Croix und Mosses.
-mosses|Col des Mosses|1445|VD|Waadt|Aigle|Château-d'Oex|11||46.396|7.101|2,1,3,1|Breite, flüssige Strasse über eine Hochebene.
+nufenen|Nufenenpass|2478|VS/TI|Wallis|Ulrichen|Airolo|16|11-6|46.47291|8.38925|4,3,5,4|Steil hinauf, oben Sicht auf die Berner Alpen.
+simplon|Simplonpass|2005|VS|Wallis|Brig|Iselle (I)|9||46.24969|8.02507|2,1,3,2|Breit ausgebaut mit grossen Brücken, südlich durch die Gondoschlucht.
+bernhard|Grosser St. Bernhard|2469|VS|Wallis|Martigny|Aosta (I)|11|10-6|45.87|7.17194|4,3,3,3|Historischer Übergang mit dem bekannten Hospiz.
+sanetsch|Sanetschpass|2252|VS|Wallis|Sion|Sanetsch Stausee||10-6|46.3315|7.28623|4,4,4,4|Lange, einsame Auffahrt aus dem Rhonetal.|Die Strasse endet beim Stausee. Nach Gsteig führt keine Strasse, du fährst gleich zurück.
+forclaz|Col de la Forclaz|1526|VS|Wallis|Martigny|Le Châtelard VS|12||46.0575|7.00167|3,1,4,2|Auffahrt durch die Rebberge mit Blick übers Rhonetal, weiter Richtung Chamonix.
+morgins|Pas de Morgins|1371|VS|Wallis|Monthey|Abondance (F)|8||46.24972|6.84583|4,2,3,2|Viele Kehren über Monthey, dann sanft nach Frankreich.
+pillon|Col du Pillon|1546|VD/BE|Waadt|Les Diablerets|Gstaad|11||46.35348|7.20482|2,2,3,1|Unter dem Les-Diablerets-Massiv, gut kombinierbar mit Croix und Mosses.
+mosses|Col des Mosses|1445|VD|Waadt|Aigle|Château-d'Oex|11||46.39556|7.10222|2,1,3,1|Breite, flüssige Strasse über eine Hochebene.
 croix|Col de la Croix|1778|VD|Waadt|Bex|Les Diablerets|12|11-5|46.326|7.128|4,3,4,2|Kurvenreich über Villars, oben ruhig und grün.
-marchairuz|Col du Marchairuz|1447|VD|Waadt|Bière|Le Brassus|||46.552|6.252|3,3,3,1|Viel Wald und Juraweiden, Richtung Genfersee mit Weitblick.
-mollendruz|Col du Mollendruz|1174|VD|Waadt|Mont-la-Ville|Le Pont|8||46.648|6.363|2,2,2,1|Leichter Jurapass, der am Lac de Joux endet.
+marchairuz|Col du Marchairuz|1447|VD|Waadt|Bière|Le Brassus|||46.55266|6.25044|3,3,3,1|Viel Wald und Juraweiden, Richtung Genfersee mit Weitblick.
+mollendruz|Col du Mollendruz|1174|VD|Waadt|Mont-la-Ville|Le Pont|8||46.65051|6.36456|2,2,2,1|Leichter Jurapass, der am Lac de Joux endet.
 chasseral|Chasseral|1502|BE|Jura|Saint-Imier|Nods|11|12-4|47.130|7.050|3,4,3,2|Schmale Höhenstrasse, bei klarer Sicht siehst du die ganze Alpenkette.
-vuedesalpes|Vue des Alpes|1283|NE|Jura|Neuchâtel|La Chaux-de-Fonds|9||47.072|6.870|3,1,3,1|Der Name sagt es: Alpenblick bei gutem Wetter.
+vuedesalpes|Vue des Alpes|1283|NE|Jura|Neuchâtel|La Chaux-de-Fonds|9||47.07278|6.86972|3,1,3,1|Der Name sagt es: Alpenblick bei gutem Wetter.
 weissenstein|Weissenstein|1279|SO|Jura|Oberdorf SO|Gänsbrunnen|22|11-3|47.252|7.504|4,4,5,2|Der steilste Pass in dieser Sammlung.|Sonntags und an Feiertagen gilt von 9 bis 16 Uhr ein Fahrverbot (Regelung von 2014). Beachte die Signale vor Ort.
 passwang|Passwang|943|SO|Jura|Erschwil|Mümliswil|11||47.367|7.675|3,2,3,1|Kurvige Jurastrecke mit Tunnel, beliebt bei Töfffahrern.
-schelten|Scheltenpass|1051|SO/JU|Jura|Balsthal|Mervelier|15||47.335|7.560|4,4,4,2|Eng, abgelegen und wenig befahren.
-schwaegalp|Schwägalp|1299|SG/AR|Ostschweiz|Neu St. Johann|Urnäsch|12||47.256|9.318|3,2,3,1|Direkt unter dem Säntis durch.
+schelten|Scheltenpass|1051|SO/JU|Jura|Balsthal|Mervelier|15||47.33577|7.58189|4,4,4,2|Eng, abgelegen und wenig befahren.
+schwaegalp|Schwägalp|1299|SG/AR|Ostschweiz|Neu St. Johann|Urnäsch|12||47.25583|9.30833|3,2,3,1|Direkt unter dem Säntis durch.
 wildhaus|Wildhauspass|1090|SG|Ostschweiz|Wattwil|Gams|15||47.204|9.355|2,1,3,1|Durchs Toggenburg, zwischen Churfirsten und Alpstein.
-hulftegg|Hulftegg|953|ZH/SG|Ostschweiz|Steg im Tösstal|Mühlrüti|10||47.370|8.975|3,2,3,1|Kurze, kurvige Feierabendrunde im Zürcher Oberland.
-kerenzerberg|Kerenzerberg|734|GL|Ostschweiz|Mollis|Mühlehorn|9||47.117|9.115|3,2,3,1|Hoch über dem Walensee mit freier Sicht aufs Wasser.
-albis|Albispass|791|ZH|Ostschweiz|Langnau am Albis|Hausen am Albis|8||47.275|8.522|2,1,2,1|Der Hausberg für Zürcher Töfffahrer.`;
+hulftegg|Hulftegg|953|ZH/SG|Ostschweiz|Steg im Tösstal|Mühlrüti|10||47.36222|8.96667|3,2,3,1|Kurze, kurvige Feierabendrunde im Zürcher Oberland.
+kerenzerberg|Kerenzerberg|734|GL|Ostschweiz|Mollis|Mühlehorn|9||47.12083|9.12778|3,2,3,1|Hoch über dem Walensee mit freier Sicht aufs Wasser.
+albis|Albispass|791|ZH|Ostschweiz|Langnau am Albis|Hausen am Albis|8||47.27601|8.52123|2,1,2,1|Der Hausberg für Zürcher Töfffahrer.`;
 // Land|id|Name|m|Kanton|Region|von|nach|max. %|Sperre (? = keine Angabe)|lat|lon|Anspruch|Text|Hinweis|M = Maut. Quellen: TCS, Wikipedia, alpenpaesse.de; Texte und Anspruch selbst verfasst
-const RAW2=`CH|boezberg|Bözberg|569|AG|Jura|Brugg AG|Frick|8||47.49|8.16|2121
-CH|chalet|Chalet-à-Gobet|872|VD|Waadt|Lausanne|Moudon||?|46.57|6.70|1111
-CH|pierrepertuis|Col de Pierre-Pertuis|827|BE|Jura|Sonceboz|Tavannes|7||47.21|7.19|2121
-CH|givrine|Col de la Givrine|1228|VD|Waadt|Nyon|Les Rousses (F)|8||46.455|6.09|3231
-CH|etroits|Col des Etroits|1152|VD|Waadt|Yverdon-les-Bains|Pontarlier (F)|8||46.84|6.51|2221
-CH|montets|Col des Montets|1461|VS|Wallis|Martigny|Chamonix (F)|11||46.004|6.923|2231|Liegt schon auf französischem Boden, direkt nach der Forclaz.
-CH|planches|Col des Planches|1408|VS|Wallis|Martigny|Sembrancher|9||46.09|7.12|4432
-CH|pontins|Col des Pontins|1119|BE/NE|Jura|Saint-Imier|Neuchâtel|10||47.127|6.99|3231
-CH|rangiers|Col des Rangiers|856|JU|Jura|Cornol|Develier|6||47.385|7.20|3221
-CH|roches|Col des Roches|920|NE|Jura|Le Locle|Morteau (F)|7||47.05|6.72|2122
-CH|lein|Col du Lein|1686|VS|Wallis|Saxon|Sembrancher|6|11-5|46.11|7.16|4532||Kleine Bergstrasse. Prüfe vorher, ob sie durchgehend asphaltiert ist.
-CH|livigno|Forcola di Livigno|2315|GR|Graubünden|La Motta GR|Livigno (I)|13|11-6|46.441|10.056|3343|Karger Übergang vom Berninapass ins zollfreie Livigno.
-CH|tourne|La Tourne|1170|NE|Jura|Corcelles NE|Les Ponts-de-Martel|11||46.99|6.78|2131
-CH|crosin|Mont-Crosin|1227|BE|Jura|Saint-Imier|Tramelan|11||47.18|7.03|3231|Zwischen den grossen Windrädern hindurch.
-CH|ceneri|Monte Ceneri|556|TI|Tessin|Cadenazzo|Rivera||?|46.14|8.91|2121
-CH|obhauenstein|Oberer Hauenstein|730|SO/BL|Jura|Balsthal|Oberdorf BL|10||47.34|7.75|2131
-CH|raten|Ratenpass|1077|ZG/SZ|Zentralschweiz|Oberägeri|Biberbrugg|9||47.146|8.665|2231
-CH|ricken|Rickenpass|795|SG|Ostschweiz|St. Gallenkappel|Wattwil|9||47.27|9.05|2121
-CH|ruppen|Ruppenpass|1016|AR/SG|Ostschweiz|Trogen|Altstätten|9||47.39|9.50|3231
-CH|salhoehe|Salhöhe|787|SO/AG|Jura|Kienberg|Erlinsbach|11||47.43|7.98|3231
+const RAW2=`CH|boezberg|Bözberg|569|AG|Jura|Brugg AG|Frick|8||47.48111|8.13889|2121
+CH|chalet|Chalet-à-Gobet|872|VD|Waadt|Lausanne|Moudon||?|46.5645|6.69258|1111
+CH|pierrepertuis|Col de Pierre-Pertuis|827|BE|Jura|Sonceboz|Tavannes|7||47.2101|7.19417|2121
+CH|givrine|Col de la Givrine|1228|VD|Waadt|Nyon|Les Rousses (F)|8||46.45559|6.09024|3231
+CH|etroits|Col des Etroits|1152|VD|Waadt|Yverdon-les-Bains|Pontarlier (F)|8||46.82997|6.49494|2221
+CH|montets|Col des Montets|1461|VS|Wallis|Martigny|Chamonix (F)|11||46.00361|6.92333|2231|Liegt schon auf französischem Boden, direkt nach der Forclaz.
+CH|planches|Col des Planches|1408|VS|Wallis|Martigny|Sembrancher|9||46.09639|7.12472|4432
+CH|pontins|Col des Pontins|1119|BE/NE|Jura|Saint-Imier|Neuchâtel|10||47.13184|6.99716|3231
+CH|rangiers|Col des Rangiers|856|JU|Jura|Cornol|Develier|6||47.38487|7.21906|3221
+CH|roches|Col des Roches|920|NE|Jura|Le Locle|Morteau (F)|7||47.0507|6.72038|2122
+CH|lein|Col du Lein|1686|VS|Wallis|Saxon|Sembrancher|6|11-5|46.11333|7.15917|4532||Kleine Bergstrasse. Prüfe vorher, ob sie durchgehend asphaltiert ist.
+CH|livigno|Forcola di Livigno|2315|GR|Graubünden|La Motta GR|Livigno (I)|13|11-6|46.44083|10.05611|3343|Karger Übergang vom Berninapass ins zollfreie Livigno.
+CH|tourne|La Tourne|1170|NE|Jura|Corcelles NE|Les Ponts-de-Martel|11||46.98371|6.77883|2131
+CH|crosin|Mont-Crosin|1227|BE|Jura|Saint-Imier|Tramelan|11||47.18458|7.03638|3231|Zwischen den grossen Windrädern hindurch.
+CH|ceneri|Monte Ceneri|556|TI|Tessin|Cadenazzo|Rivera||?|46.13917|8.90667|2121
+CH|obhauenstein|Oberer Hauenstein|730|SO/BL|Jura|Balsthal|Oberdorf BL|10||47.35167|7.76389|2131
+CH|raten|Ratenpass|1077|ZG/SZ|Zentralschweiz|Oberägeri|Biberbrugg|9||47.14194|8.66361|2231
+CH|ricken|Rickenpass|795|SG|Ostschweiz|St. Gallenkappel|Wattwil|9||47.26861|9.04861|2121
+CH|ruppen|Ruppenpass|1016|AR/SG|Ostschweiz|Trogen|Altstätten|9||47.39544|9.50975|3231
+CH|salhoehe|Salhöhe|787|SO/AG|Jura|Kienberg|Erlinsbach|11||47.42917|7.98575|3231
 CH|sattel|Sattel|933|SZ|Zentralschweiz|Schindellegi|Schwyz||?|47.09|8.64|1111
 CH|luzisteig|St. Luzisteig|716|GR|Graubünden|Maienfeld|Balzers|11||47.035|9.525|2231|Kurze Strecke nach Liechtenstein, mitten durch eine alte Festung.
-CH|staffelegg|Staffelegg|620|AG|Jura|Aarau|Frick||?|47.435|8.06|2121
-CH|stoss|Stosspass|971|AR/SG|Ostschweiz|Gais|Altstätten||?|47.36|9.49|3231
-CH|unthauenstein|Unterer Hauenstein|690|SO/BL|Jura|Olten|Sissach|7||47.38|7.87|2121
-CH|wasserfluh|Wasserfluh|843|SG|Ostschweiz|Lichtensteig|St. Peterzell|10||47.32|9.13|3231
-CH|wolfgang|Wolfgangpass|1631|GR|Graubünden|Klosters|Davos|10||46.833|9.853|2121
-DE|riedberg|Riedbergpass|1407||Bayerische Alpen|Balderschwang|Fischen im Allgäu||?|47.45|10.17|3252|Der höchste befahrbare Pass Deutschlands, stellenweise sehr steil.
-DE|oberjoch|Oberjoch|1178||Bayerische Alpen|Bad Hindelang|Tannheim (A)||?|47.515|10.405|5231|Die Jochstrasse hat eine Kurve nach der anderen.
-DE|ammersattel|Ammersattel|1118||Bayerische Alpen|Ettal|Reutte (A)||?|47.533|10.884|2221|Vorbei an Schloss Linderhof zum Plansee.
-DE|ettal|Ettaler Sattel|869||Bayerische Alpen|Oberau|Ettal||?|47.57|11.10|2121
-DE|scharnitz|Scharnitzpass|960||Bayerische Alpen|Mittenwald|Scharnitz (A)||?|47.398|11.267|1111
-DE|kesselberg|Kesselberg|858||Bayerische Alpen|Kochel am See|Walchensee||?|47.62|11.35|5231|Berühmte Kurvenstrecke zwischen Kochelsee und Walchensee.|Bergauf Richtung Walchensee gilt für Motorräder ein Fahrverbot: April bis Oktober, täglich 15 bis 22 Uhr. Beachte die Signale vor Ort, am Wochenende können andere Zeiten gelten.
-DE|achenpass|Achenpass|941||Bayerische Alpen|Kreuth|Achenkirch (A)||?|47.60|11.64|2121
-DE|spitzing|Spitzingsattel|1127||Bayerische Alpen|Schliersee|Spitzingsee||?|47.672|11.885|2131
-DE|sudelfeld|Sudelfeld|1123||Bayerische Alpen|Bayrischzell|Oberaudorf||?|47.68|12.04|4231|Beliebte Strecke am Wendelstein mit dem Tatzelwurm.|2025 und 2026 war die Fahrt Richtung Bayrischzell für Motorräder von 11 bis 21 Uhr gesperrt. Wie es 2027 weitergeht, war Ende 2026 offen. Prüfe es vor der Fahrt.
-DE|ursprung|Ursprungpass|840||Bayerische Alpen|Bayrischzell|Thiersee (A)||?|47.605|12.04|2221
-DE|maserer|Masererpass|793||Bayerische Alpen|Unterwössen|Reit im Winkl||?|47.71|12.45|2121
-DE|schwarzbachwacht|Schwarzbachwacht|868||Bayerische Alpen|Ramsau bei Berchtesgaden|Schneizlreuth||?|47.65|12.84|2221
-DE|rossfeld|Rossfeld-Panoramastrasse|1560||Bayerische Alpen|Berchtesgaden|Oberau Berchtesgaden||?|47.63|13.09|3232|Aussichtsstrasse hoch über dem Salzachtal.||M
-DE|schauinsland|Schauinsland|1284||Schwarzwald|Horben|Oberried||?|47.91|7.90|5332|Alte Bergrennstrecke mit unzähligen Kurven über Freiburg.|Für Motorräder gesperrt: Samstag, Sonntag und Feiertage, von April bis Anfang November.
-DE|notschrei|Notschrei|1121||Schwarzwald|Oberried|Todtnau||?|47.89|7.94|3121
-DE|feldberg|Feldbergpass|1232||Schwarzwald|Titisee|Todtnau||?|47.86|8.03|2121
-DE|wiedenereck|Wiedener Eck|1035||Schwarzwald|Münstertal|Utzenfeld||?|47.845|7.86|4231
+CH|staffelegg|Staffelegg|620|AG|Jura|Aarau|Frick||?|47.43382|8.06051|2121
+CH|stoss|Stosspass|971|AR/SG|Ostschweiz|Gais|Altstätten||?|47.36093|9.49499|3231
+CH|unthauenstein|Unterer Hauenstein|690|SO/BL|Jura|Olten|Sissach|7||47.38136|7.86893|2121
+CH|wasserfluh|Wasserfluh|843|SG|Ostschweiz|Lichtensteig|St. Peterzell|10||47.32592|9.11414|3231
+CH|wolfgang|Wolfgangpass|1631|GR|Graubünden|Klosters|Davos|10||46.83306|9.85361|2121
+DE|riedberg|Riedbergpass|1407||Bayerische Alpen|Balderschwang|Fischen im Allgäu||?|47.43695|10.17709|3252|Der höchste befahrbare Pass Deutschlands, stellenweise sehr steil.
+DE|oberjoch|Oberjoch|1178||Bayerische Alpen|Bad Hindelang|Tannheim (A)||?|47.52556|10.43167|5231|Die Jochstrasse hat eine Kurve nach der anderen.
+DE|ammersattel|Ammersattel|1118||Bayerische Alpen|Ettal|Reutte (A)||?|47.53331|10.88418|2221|Vorbei an Schloss Linderhof zum Plansee.
+DE|ettal|Ettaler Sattel|869||Bayerische Alpen|Oberau|Ettal||?|47.56176|11.10097|2121
+DE|scharnitz|Scharnitzpass|960||Bayerische Alpen|Mittenwald|Scharnitz (A)||?|47.39788|11.26728|1111
+DE|kesselberg|Kesselberg|858||Bayerische Alpen|Kochel am See|Walchensee||?|47.62151|11.34923|5231|Berühmte Kurvenstrecke zwischen Kochelsee und Walchensee.|Bergauf Richtung Walchensee gilt für Motorräder ein Fahrverbot: April bis Oktober, täglich 15 bis 22 Uhr. Beachte die Signale vor Ort, am Wochenende können andere Zeiten gelten.
+DE|achenpass|Achenpass|941||Bayerische Alpen|Kreuth|Achenkirch (A)||?|47.60333|11.63556|2121
+DE|spitzing|Spitzingsattel|1127||Bayerische Alpen|Schliersee|Spitzingsee||?|47.67222|11.88639|2131
+DE|sudelfeld|Sudelfeld|1123||Bayerische Alpen|Bayrischzell|Oberaudorf||?|47.66667|12.05|4231|Beliebte Strecke am Wendelstein mit dem Tatzelwurm.|2025 und 2026 war die Fahrt Richtung Bayrischzell für Motorräder von 11 bis 21 Uhr gesperrt. Wie es 2027 weitergeht, war Ende 2026 offen. Prüfe es vor der Fahrt.
+DE|ursprung|Ursprungpass|840||Bayerische Alpen|Bayrischzell|Thiersee (A)||?|47.61194|12.01972|2221
+DE|maserer|Masererpass|793||Bayerische Alpen|Unterwössen|Reit im Winkl||?|47.69083|12.49722|2121
+DE|schwarzbachwacht|Schwarzbachwacht|868||Bayerische Alpen|Ramsau bei Berchtesgaden|Schneizlreuth||?|47.63833|12.85389|2221
+DE|rossfeld|Rossfeld-Panoramastrasse|1560||Bayerische Alpen|Berchtesgaden|Oberau Berchtesgaden||?|47.62604|13.09214|3232|Aussichtsstrasse hoch über dem Salzachtal.||M
+DE|schauinsland|Schauinsland|1284||Schwarzwald|Horben|Oberried||?|47.91189|7.89867|5332|Alte Bergrennstrecke mit unzähligen Kurven über Freiburg.|Für Motorräder gesperrt: Samstag, Sonntag und Feiertage, von April bis Anfang November.
+DE|notschrei|Notschrei|1121||Schwarzwald|Oberried|Todtnau||?|47.87638|7.90948|3121
+DE|feldberg|Feldbergpass|1232||Schwarzwald|Titisee|Todtnau||?|47.85628|8.0291|2121
+DE|wiedenereck|Wiedener Eck|1035||Schwarzwald|Münstertal|Utzenfeld||?|47.8449|7.86693|4231
 DE|kreuzweg|Kreuzweg|1079||Schwarzwald|Badenweiler|Neuenweg||?|47.81|7.80|3231
 DE|kaelbele|Kälbelescheuer|976||Schwarzwald|Münstertal|Badenweiler||?|47.835|7.77|3431
-DE|kandel|Kandel|1241||Schwarzwald|Waldkirch|St. Peter Schwarzwald||?|48.063|8.02|4341|Steil von Waldkirch hinauf, oben weiter Blick über den Schwarzwald.
-DE|aeule|Äulemer Kreuz|1138||Schwarzwald|Schluchsee|St. Blasien||?|47.83|8.11|2221
+DE|kandel|Kandel|1241||Schwarzwald|Waldkirch|St. Peter Schwarzwald||?|48.06222|8.01194|4341|Steil von Waldkirch hinauf, oben weiter Blick über den Schwarzwald.
+DE|aeule|Äulemer Kreuz|1138||Schwarzwald|Schluchsee|St. Blasien||?|47.82711|8.08816|2221
 DE|hochstrasse|Schwarzwaldhochstrasse|1044||Schwarzwald|Baden-Baden|Freudenstadt||?|48.58|8.22|2121|Panoramastrasse auf dem Kamm des Nordschwarzwalds.
-DE|lochen|Lochenpass|884||Schwäbische Alb|Balingen|Tieringen||?|48.23|8.85|3231
-IT|stelvio|Stilfser Joch|2758||Südtirol|Prad am Stilfser Joch|Bormio||11-5|46.528|10.453|5444|Der berühmteste Pass der Ostalpen, mit 48 Kehren auf der Südtiroler Seite.
-IT|gavia|Passo Gavia|2621||Lombardei|Santa Caterina Valfurva|Ponte di Legno|14|10-6|46.344|10.488|4545|Schmal, wild und ausgesetzt, vor allem Richtung Ponte di Legno.
-IT|mortirolo|Passo del Mortirolo|1896||Lombardei|Grosio|Monno|14|11-5|46.248|10.299|4552|Sehr steil und eng, durch dichten Wald.
-IT|foscagno|Passo del Foscagno|2291||Lombardei|Valdidentro|Livigno|11||46.496|10.208|3232
-IT|eira|Passo d'Eira|2208||Lombardei|Trepalle|Livigno|15||46.538|10.166|2141
-IT|sanmarco|Passo San Marco|1985||Lombardei|Morbegno|Piazza Brembana|11|11-5|46.039|9.629|4333|Lange Auffahrt aus dem Veltlin mit viel Aussicht.
-IT|vivione|Passo del Vivione|1828||Lombardei|Malonno|Schilpario|11|?|46.038|10.203|4543|Einspurig und einsam. Langsam fahren und Ausweichstellen nutzen.
-IT|crocedomini|Passo Crocedomini|1895||Lombardei|Breno|Bagolino||?|45.92|10.41|4433
-IT|tonale|Passo del Tonale|1883||Lombardei|Ponte di Legno|Vermiglio|9||46.258|10.581|2131
-IT|aprica|Passo dell'Aprica|1176||Lombardei|Edolo|Tresenda||?|46.15|10.15|2121
+DE|lochen|Lochenpass|884||Schwäbische Alb|Balingen|Tieringen||?|48.21822|8.8527|3231
+IT|stelvio|Stilfser Joch|2758||Südtirol|Prad am Stilfser Joch|Bormio||11-5|46.52833|10.45333|5444|Der berühmteste Pass der Ostalpen, mit 48 Kehren auf der Südtiroler Seite.
+IT|gavia|Passo Gavia|2621||Lombardei|Santa Caterina Valfurva|Ponte di Legno|14|10-6|46.34361|10.48806|4545|Schmal, wild und ausgesetzt, vor allem Richtung Ponte di Legno.
+IT|mortirolo|Passo del Mortirolo|1896||Lombardei|Grosio|Monno|14|11-5|46.25261|10.30531|4552|Sehr steil und eng, durch dichten Wald.
+IT|foscagno|Passo del Foscagno|2291||Lombardei|Valdidentro|Livigno|11||46.49571|10.20794|3232
+IT|eira|Passo d'Eira|2208||Lombardei|Trepalle|Livigno|15||46.53836|10.16642|2141
+IT|sanmarco|Passo San Marco|1985||Lombardei|Morbegno|Piazza Brembana|11|11-5|46.03882|9.6295|4333|Lange Auffahrt aus dem Veltlin mit viel Aussicht.
+IT|vivione|Passo del Vivione|1828||Lombardei|Malonno|Schilpario|11|?|46.03809|10.20321|4543|Einspurig und einsam. Langsam fahren und Ausweichstellen nutzen.
+IT|crocedomini|Passo Crocedomini|1895||Lombardei|Breno|Bagolino||?|45.9075|10.40944|4433
+IT|tonale|Passo del Tonale|1883||Lombardei|Ponte di Legno|Vermiglio|9||46.25806|10.58083|2131
+IT|aprica|Passo dell'Aprica|1176||Lombardei|Edolo|Tresenda||?|46.153|10.149|2121
 IT|presolana|Passo della Presolana|1297||Lombardei|Clusone|Dezzo di Scalve||?|45.93|10.10|3231
-IT|jaufen|Jaufenpass|2094||Südtirol|Sterzing|St. Leonhard in Passeier|10|?|46.840|11.324|4233|Viele Kehren im Wald, oben freier Blick zu den Ötztaler Bergen.
-IT|penser|Penser Joch|2211||Südtirol|Sterzing|Sarnthein|13|11-5|46.819|11.442|3343
-IT|wuerzjoch|Würzjoch|1982||Südtirol|Brixen|St. Martin in Thurn|16|11-5|46.675|11.814|4542|Schmale Strasse direkt unter dem Peitlerkofel.
-IT|groedner|Grödner Joch|2121||Südtirol|Wolkenstein in Gröden|Corvara|10||46.550|11.809|4232|Teil der Sellarunde, in der Hochsaison viel Verkehr.|Eine Verkehrsbeschränkung ab 2027 wurde diskutiert. Informiere dich vor der Fahrt.
-IT|sella|Sellajoch|2218||Südtirol|Wolkenstein in Gröden|Canazei|11||46.507|11.757|4233|Eines der schönsten Dolomitenpanoramen, Teil der Sellarunde.
-IT|pordoi|Pordoijoch|2239||Venetien|Canazei|Arabba|11||46.488|11.813|5233|Kehre an Kehre, Teil der Sellarunde.
-IT|campolongo|Passo Campolongo|1875||Venetien|Corvara|Arabba|9||46.520|11.874|3231|Der sanfteste Pass der Sellarunde.
-IT|valparola|Valparolapass|2192||Venetien|St. Kassian Abtei|Passo Falzarego|10||46.533|11.983|3232
-IT|falzarego|Passo Falzarego|2105||Venetien|Cortina d'Ampezzo|Arabba|8||46.519|12.009|3222|Flüssige Kurven unter dem Lagazuoi.
-IT|giau|Passo Giau|2233||Venetien|Cortina d'Ampezzo|Selva di Cadore|11||46.484|12.052|5343|Viele enge Kehren und ein grossartiger Rundblick.
-IT|fedaia|Passo Fedaia|2057||Venetien|Canazei|Caprile|16||46.457|11.880|3243|Am Stausee unter der Marmolata entlang.
-IT|trecroci|Passo Tre Croci|1805||Venetien|Cortina d'Ampezzo|Misurina|11||46.556|12.205|2231
-IT|staulanza|Forcella Staulanza|1773||Venetien|Selva di Cadore|Val di Zoldo|11||46.421|12.106|3232
-IT|duran|Passo Duran|1601||Venetien|Agordo|Val di Zoldo|15||46.325|12.096|4442
+IT|jaufen|Jaufenpass|2094||Südtirol|Sterzing|St. Leonhard in Passeier|10|?|46.84|11.32417|4233|Viele Kehren im Wald, oben freier Blick zu den Ötztaler Bergen.
+IT|penser|Penser Joch|2211||Südtirol|Sterzing|Sarnthein|13|11-5|46.81889|11.44222|3343
+IT|wuerzjoch|Würzjoch|1982||Südtirol|Brixen|St. Martin in Thurn|16|11-5|46.6749|11.8141|4542|Schmale Strasse direkt unter dem Peitlerkofel.
+IT|groedner|Grödner Joch|2121||Südtirol|Wolkenstein in Gröden|Corvara|10||46.55|11.80944|4232|Teil der Sellarunde, in der Hochsaison viel Verkehr.|Eine Verkehrsbeschränkung ab 2027 wurde diskutiert. Informiere dich vor der Fahrt.
+IT|sella|Sellajoch|2218||Südtirol|Wolkenstein in Gröden|Canazei|11||46.50663|11.75713|4233|Eines der schönsten Dolomitenpanoramen, Teil der Sellarunde.
+IT|pordoi|Pordoijoch|2239||Venetien|Canazei|Arabba|11||46.4875|11.8125|5233|Kehre an Kehre, Teil der Sellarunde.
+IT|campolongo|Passo Campolongo|1875||Venetien|Corvara|Arabba|9||46.52|11.87417|3231|Der sanfteste Pass der Sellarunde.
+IT|valparola|Valparolapass|2192||Venetien|St. Kassian Abtei|Passo Falzarego|10||46.53169|11.98884|3232
+IT|falzarego|Passo Falzarego|2105||Venetien|Cortina d'Ampezzo|Arabba|8||46.51889|12.00944|3222|Flüssige Kurven unter dem Lagazuoi.
+IT|giau|Passo Giau|2233||Venetien|Cortina d'Ampezzo|Selva di Cadore|11||46.48417|12.05167|5343|Viele enge Kehren und ein grossartiger Rundblick.
+IT|fedaia|Passo Fedaia|2057||Venetien|Canazei|Caprile|16||46.45667|11.87972|3243|Am Stausee unter der Marmolata entlang.
+IT|trecroci|Passo Tre Croci|1805||Venetien|Cortina d'Ampezzo|Misurina|11||46.55697|12.20184|2231
+IT|staulanza|Forcella Staulanza|1773||Venetien|Selva di Cadore|Val di Zoldo|11||46.42111|12.10556|3232
+IT|duran|Passo Duran|1601||Venetien|Agordo|Val di Zoldo|15||46.325|12.09583|4442
 IT|ciampigotto|Passo Ciampigotto|1790||Venetien|Laggio di Cadore|Sappada|12||46.488|12.579|3432
-IT|kreuzberg|Kreuzbergpass|1636||Südtirol|Sexten|Padola||?|46.655|12.42|2121
-IT|sanboldo|Passo San Boldo|706||Venetien|Trichiana|Tovena||?|46.005|12.17|5442|Kehren in Tunnels, übereinander in den Fels gebaut.
-IT|grappa|Monte Grappa|1745||Venetien|Romano d'Ezzelino|Seren del Grappa||?|45.873|11.80|4333|Aussichtsberg über der Ebene, mit grossem Kriegerdenkmal.
-IT|furkel|Furkelpass|1759||Südtirol|St. Vigil in Enneberg|Olang|12||46.740|11.999|3331
-IT|karer|Karerpass|1753||Südtirol|Welschnofen|Vigo di Fassa|11||46.404|11.609|2131|Vorbei am Karersee unter dem Latemar.
-IT|niger|Nigerpass|1688||Südtirol|Tiers|Karersee|17||46.456|11.586|3352
-IT|lavaze|Lavazèjoch|1808||Trentino|Cavalese|Deutschnofen|12||46.354|11.493|2231
-IT|mendel|Mendelpass|1363||Südtirol|Kaltern|Ruffré|12||46.422|11.200|4233|Aus den Rebbergen steil dem Fels entlang hinauf.
-IT|gampen|Gampenpass|1518||Südtirol|Lana|Fondo||?|46.52|11.10|3221
-IT|rolle|Passo Rolle|1970||Trentino|Predazzo|San Martino di Castrozza||?|46.296|11.787|4232|Direkt unter den Zacken der Pala.
+IT|kreuzberg|Kreuzbergpass|1636||Südtirol|Sexten|Padola||?|46.65583|12.42028|2121
+IT|sanboldo|Passo San Boldo|706||Venetien|Trichiana|Tovena||?|46.005|12.16972|5442|Kehren in Tunnels, übereinander in den Fels gebaut.
+IT|grappa|Monte Grappa|1745||Venetien|Romano d'Ezzelino|Seren del Grappa||?|45.87347|11.79917|4333|Aussichtsberg über der Ebene, mit grossem Kriegerdenkmal.
+IT|furkel|Furkelpass|1759||Südtirol|St. Vigil in Enneberg|Olang|12||46.72283|11.96862|3331
+IT|karer|Karerpass|1753||Südtirol|Welschnofen|Vigo di Fassa|11||46.40444|11.60861|2131|Vorbei am Karersee unter dem Latemar.
+IT|niger|Nigerpass|1688||Südtirol|Tiers|Karersee|17||46.45583|11.58583|3352
+IT|lavaze|Lavazèjoch|1808||Trentino|Cavalese|Deutschnofen|12||46.35703|11.49556|2231
+IT|mendel|Mendelpass|1363||Südtirol|Kaltern|Ruffré|12||46.41694|11.20722|4233|Aus den Rebbergen steil dem Fels entlang hinauf.
+IT|gampen|Gampenpass|1518||Südtirol|Lana|Fondo||?|46.53056|11.11222|3221
+IT|rolle|Passo Rolle|1970||Trentino|Predazzo|San Martino di Castrozza||?|46.29639|11.78694|4232|Direkt unter den Zacken der Pala.
 IT|valles|Passo Valles|2033||Trentino|Predazzo|Falcade|15||46.339|11.801|3242
 IT|pellegrino|Passo San Pellegrino|1918||Trentino|Moena|Falcade|14||46.378|11.768|2131
-IT|manghen|Passo Manghen|2047||Trentino|Molina di Fiemme|Borgo Valsugana|11|?|46.175|11.439|4543|Lang, schmal und wenig befahren.
-IT|brocon|Passo Brocon|1616||Trentino|Castello Tesino|Canal San Bovo||?|46.12|11.69|3332
-IT|carlomagno|Campo Carlo Magno|1682||Trentino|Madonna di Campiglio|Dimaro|12||46.243|10.840|2131
-IT|zoncolan|Monte Zoncolan|1729||Friaul|Ovaro|Sutrio||?|46.50|12.93|4553|Extrem steil, vor allem von Ovaro her.
-IT|nevea|Sella Nevea|1187||Friaul|Chiusaforte|Tarvisio||?|46.39|13.48|2221
+IT|manghen|Passo Manghen|2047||Trentino|Molina di Fiemme|Borgo Valsugana|11|?|46.17528|11.43917|4543|Lang, schmal und wenig befahren.
+IT|brocon|Passo Brocon|1616||Trentino|Castello Tesino|Canal San Bovo||?|46.11861|11.68833|3332
+IT|carlomagno|Campo Carlo Magno|1682||Trentino|Madonna di Campiglio|Dimaro|12||46.2426|10.8398|2131
+IT|zoncolan|Monte Zoncolan|1729||Friaul|Ovaro|Sutrio||?|46.49833|12.92083|4553|Extrem steil, vor allem von Ovaro her.
+IT|nevea|Sella Nevea|1187||Friaul|Chiusaforte|Tarvisio||?|46.39056|13.47556|2221
 IT|sestriere|Colle del Sestriere|2033||Piemont|Cesana Torinese|Fenestrelle|9||44.957|6.879|2121
-IT|finestre|Colle delle Finestre|2176||Piemont|Susa|Fenestrelle||?|45.07|7.05|5543|Sehr viele Kehren aus dem Susatal.|Der obere Teil auf der Seite von Susa ist nicht asphaltiert. Für Strassenreifen und Sportler ungeeignet.
+IT|finestre|Colle delle Finestre|2176||Piemont|Susa|Fenestrelle||?|45.0721|7.05352|5543|Sehr viele Kehren aus dem Susatal.|Der obere Teil auf der Seite von Susa ist nicht asphaltiert. Für Strassenreifen und Sportler ungeeignet.
 IT|sampeyre|Colle di Sampeyre|2284||Piemont|Sampeyre|Stroppo|12|11-5|44.551|7.119|4543
-IT|fauniera|Colle Fauniera|2481||Piemont|Pradleves|Demonte|11|11-5|44.386|7.122|4544|Einspurige Hochgebirgsstrasse, einsam und wild.
-IT|nivolet|Colle del Nivolet|2612||Piemont|Ceresole Reale||10|11-5|45.479|7.142|4434|Sackgasse an Stauseen vorbei ins Hochgebirge.|Die Strasse führt nicht über den Pass, du fährst gleich zurück.
+IT|fauniera|Colle Fauniera|2481||Piemont|Pradleves|Demonte|11|11-5|44.38571|7.12189|4544|Einspurige Hochgebirgsstrasse, einsam und wild.
+IT|nivolet|Colle del Nivolet|2612||Piemont|Ceresole Reale||10|11-5|45.4803|7.1421|4434|Sackgasse an Stauseen vorbei ins Hochgebirge.|Die Strasse führt nicht über den Pass, du fährst gleich zurück.
 IT|sancarlo|Colle San Carlo|1971||Aostatal|Morgex|La Thuile|12|11-5|45.742|6.992|4342
 AT|glockner|Grossglockner-Hochalpenstrasse|2504||Salzburg|Bruck an der Grossglocknerstrasse|Heiligenblut||11-4|47.083|12.843|4243|Österreichs bekannteste Hochgebirgsstrasse, breit und aussichtsreich.||M
-AT|timmels|Timmelsjoch|2474||Tirol|Obergurgl|St. Leonhard in Passeier (I)|11|11-5|46.905|11.098|4334|Auf der Tiroler Seite breit, auf der Südtiroler Seite schmal mit alten Tunnels.||M
-AT|silvretta|Silvretta-Hochalpenstrasse|2032||Vorarlberg|Partenen|Galtür||11-5|46.918|10.092|5333|Viele Kehren zu den Stauseen auf der Bielerhöhe.||M
+AT|timmels|Timmelsjoch|2474||Tirol|Obergurgl|St. Leonhard in Passeier (I)|11|11-5|46.90528|11.09751|4334|Auf der Tiroler Seite breit, auf der Südtiroler Seite schmal mit alten Tunnels.||M
+AT|silvretta|Silvretta-Hochalpenstrasse|2032||Vorarlberg|Partenen|Galtür||11-5|46.91806|10.09556|5333|Viele Kehren zu den Stauseen auf der Bielerhöhe.||M
 AT|nockalm|Nockalmstrasse|2049||Kärnten|Innerkrems|Ebene Reichenau||11-4|46.936|13.759|4232|Sanfte Bergkuppen und viele gut ausgebaute Kehren.||M
-AT|staller|Staller Sattel|2052||Tirol|St. Jakob in Defereggen|Antholz (I)|13|11-5|46.888|12.199|3443|Ruhiger Pass mit See an der Grenze.|Die Südtiroler Seite ist einspurig und wird abwechselnd nur in eine Richtung freigegeben. Rechne mit Wartezeit.
-AT|kuehtai|Kühtaisattel|2017||Tirol|Oetz|Sellrain||?|47.216|11.030|3342
-AT|hahntenn|Hahntennjoch|1894||Tirol|Imst|Elmen||11-5|47.287|10.653|4444|Wild und steinig, bei Regen steinschlaggefährdet.|Von Mitte April bis Oktober verboten für Motorräder mit mehr als 95 dB Standgeräusch. Der Wert steht im Fahrzeugausweis.
+AT|staller|Staller Sattel|2052||Tirol|St. Jakob in Defereggen|Antholz (I)|13|11-5|46.88778|12.19944|3443|Ruhiger Pass mit See an der Grenze.|Die Südtiroler Seite ist einspurig und wird abwechselnd nur in eine Richtung freigegeben. Rechne mit Wartezeit.
+AT|kuehtai|Kühtaisattel|2017||Tirol|Oetz|Sellrain||?|47.21389|11.02361|3342
+AT|hahntenn|Hahntennjoch|1894||Tirol|Imst|Elmen||11-5|47.28722|10.65417|4444|Wild und steinig, bei Regen steinschlaggefährdet.|Von Mitte April bis Oktober verboten für Motorräder mit mehr als 95 dB Standgeräusch. Der Wert steht im Fahrzeugausweis.
 AT|namlos|Namlosstrasse|1359||Tirol|Bichlbach|Stanzach||?|47.36|10.67|3433|Kurvige Nebenstrecke durch ein abgelegenes Tal.|Von Mitte April bis Oktober verboten für Motorräder mit mehr als 95 dB Standgeräusch. Der Wert steht im Fahrzeugausweis.
-AT|gaicht|Gaichtpass|1093||Tirol|Weissenbach am Lech|Tannheim||?|47.450|10.617|3121||Von Mitte April bis Oktober verboten für Motorräder mit mehr als 95 dB Standgeräusch. Der Wert steht im Fahrzeugausweis.
-AT|fern|Fernpass|1215||Tirol|Nassereith|Ehrwald||?|47.363|10.831|2121|Hauptverbindung nach Tirol, sehr viel Verkehr.
-AT|piller|Pillerhöhe|1559||Tirol|Fliess|Wenns||?|47.118|10.667|3332|Kleine Strasse mit Tiefblick ins Inntal.
-AT|arlberg|Arlbergpass|1793||Tirol|St. Anton am Arlberg|Stuben am Arlberg||?|47.131|10.211|2121
-AT|brenner|Brennerpass|1370||Tirol|Gries am Brenner|Sterzing (I)||?|47.003|11.508|1111
-AT|flexen|Flexenpass|1773||Vorarlberg|Stuben am Arlberg|Lech|9||47.158|10.165|3222|Durch Galerien hoch über dem Tal.
-AT|hochtannberg|Hochtannbergpass|1675||Vorarlberg|Warth|Schröcken||12-3|47.270|10.131|3232
-AT|faschina|Faschinajoch|1486||Vorarlberg|Damüls|Fontanella||?|47.272|9.908|3231
-AT|furkajoch|Furkajoch|1759||Vorarlberg|Laterns|Damüls||?|47.267|9.833|4443|Schmal und kurvig, mit weitem Blick.
-AT|losen|Losenpass|1139||Vorarlberg|Dornbirn|Schwarzenberg||?|47.423|9.809|3221
-AT|gerlos|Gerlospass|1531||Salzburg|Zell am Ziller|Krimml||?|47.243|12.110|3231|Mit Blick auf die Krimmler Wasserfälle.|Die ausgebaute Gerlos-Alpenstrasse kostet Maut.
-AT|thurn|Pass Thurn|1274||Salzburg|Kitzbühel|Mittersill||?|47.308|12.409|2121
-AT|filzen|Filzensattel|1291||Salzburg|Dienten|Maria Alm||?|47.397|13.001|2231
-AT|dienten|Dientner Sattel|1342||Salzburg|Mühlbach am Hochkönig|Dienten||?|47.391|13.056|3231|Am Fuss des Hochkönigs.
-AT|tauern|Radstädter Tauernpass|1738||Salzburg|Radstadt|Mauterndorf|12|?|47.248|13.559|2131
-AT|katschberg|Katschberg|1641||Salzburg|St. Michael im Lungau|Rennweg||?|47.059|13.616|2141
+AT|gaicht|Gaichtpass|1093||Tirol|Weissenbach am Lech|Tannheim||?|47.45306|10.62417|3121||Von Mitte April bis Oktober verboten für Motorräder mit mehr als 95 dB Standgeräusch. Der Wert steht im Fahrzeugausweis.
+AT|fern|Fernpass|1215||Tirol|Nassereith|Ehrwald||?|47.3625|10.831|2121|Hauptverbindung nach Tirol, sehr viel Verkehr.
+AT|piller|Pillerhöhe|1559||Tirol|Fliess|Wenns||?|47.11806|10.66667|3332|Kleine Strasse mit Tiefblick ins Inntal.
+AT|arlberg|Arlbergpass|1793||Tirol|St. Anton am Arlberg|Stuben am Arlberg||?|47.1303|10.2103|2121
+AT|brenner|Brennerpass|1370||Tirol|Gries am Brenner|Sterzing (I)||?|47.00333|11.5075|1111
+AT|flexen|Flexenpass|1773||Vorarlberg|Stuben am Arlberg|Lech|9||47.15833|10.165|3222|Durch Galerien hoch über dem Tal.
+AT|hochtannberg|Hochtannbergpass|1675||Vorarlberg|Warth|Schröcken||12-3|47.26944|10.13056|3232
+AT|faschina|Faschinajoch|1486||Vorarlberg|Damüls|Fontanella||?|47.27194|9.9075|3231
+AT|furkajoch|Furkajoch|1759||Vorarlberg|Laterns|Damüls||?|47.26667|9.83278|4443|Schmal und kurvig, mit weitem Blick.
+AT|losen|Losenpass|1139||Vorarlberg|Dornbirn|Schwarzenberg||?|47.42282|9.80907|3221
+AT|gerlos|Gerlospass|1531||Salzburg|Zell am Ziller|Krimml||?|47.24306|12.11028|3231|Mit Blick auf die Krimmler Wasserfälle.|Die ausgebaute Gerlos-Alpenstrasse kostet Maut.
+AT|thurn|Pass Thurn|1274||Salzburg|Kitzbühel|Mittersill||?|47.31167|12.40611|2121
+AT|filzen|Filzensattel|1291||Salzburg|Dienten|Maria Alm||?|47.39722|13.00167|2231
+AT|dienten|Dientner Sattel|1342||Salzburg|Mühlbach am Hochkönig|Dienten||?|47.39167|13.04917|3231|Am Fuss des Hochkönigs.
+AT|tauern|Radstädter Tauernpass|1738||Salzburg|Radstadt|Mauterndorf|12|?|47.24806|13.55917|2131
+AT|katschberg|Katschberg|1641||Salzburg|St. Michael im Lungau|Rennweg||?|47.05917|13.61556|2141
 AT|postalm|Postalmstrasse|1304||Salzburg|Abtenau|Strobl||?|47.626|13.415|3231|Panoramastrasse über eine grosse Alm.||M
 AT|iselsberg|Iselsberg|1209||Tirol|Lienz|Winklern||?|46.848|12.853|3121
-AT|gailberg|Gailbergsattel|981||Kärnten|Oberdrauburg|Kötschach-Mauthen||?|46.717|12.967|4121
-AT|ploecken|Plöckenpass|1357||Kärnten|Kötschach-Mauthen|Timau (I)|13|?|46.603|12.945|4333|Enge Kehren und Tunnels auf der italienischen Seite.|War in den letzten Jahren wegen Felssturz zeitweise gesperrt. Prüfe vorher den Zustand.
-AT|nassfeld|Nassfeldpass|1530||Kärnten|Tröpolach|Pontebba (I)||?|46.560|13.276|4333
-AT|turrach|Turracher Höhe|1795||Kärnten|Predlitz|Reichenau Kärnten||?|46.914|13.875|2141
+AT|gailberg|Gailbergsattel|981||Kärnten|Oberdrauburg|Kötschach-Mauthen||?|46.71778|12.96694|4121
+AT|ploecken|Plöckenpass|1357||Kärnten|Kötschach-Mauthen|Timau (I)|13|?|46.60361|12.945|4333|Enge Kehren und Tunnels auf der italienischen Seite.|War in den letzten Jahren wegen Felssturz zeitweise gesperrt. Prüfe vorher den Zustand.
+AT|nassfeld|Nassfeldpass|1530||Kärnten|Tröpolach|Pontebba (I)||?|46.55995|13.27557|4333
+AT|turrach|Turracher Höhe|1795||Kärnten|Predlitz|Reichenau Kärnten||?|46.91833|13.87361|2141
 AT|villacher|Villacher Alpenstrasse|1732||Kärnten|Villach|Rosstratte||?|46.60|13.70|3232|Aussichtsstrasse auf den Dobratsch, eine Sackgasse.||M
-AT|loibl|Loiblpass|1368||Kärnten|Ferlach|Tržič (SLO)||?|46.438|14.255|3231
-AT|soelk|Sölkpass|1788||Steiermark|Gröbming|Murau||11-5|47.277|14.084|3433|Ruhige, schmale Strasse über die Niederen Tauern.
-AT|triebener|Triebener Tauern|1274||Steiermark|Trieben|Möderbrugg||?|47.433|14.479|2131
-AT|gaberl|Gaberl|1547||Steiermark|Köflach|Weisskirchen Steiermark||?|47.108|14.917|3231
-AT|praebichl|Präbichl|1226||Steiermark|Vordernberg|Eisenerz||?|47.524|14.948|2131|Am Erzberg vorbei.
-AT|seeberg|Steirischer Seeberg|1246||Steiermark|Gusswerk|Aflenz||?|47.626|15.283|3231
-AT|soboth|Soboth|1347||Steiermark|Lavamünd|Eibiswald||?|46.668|15.010|4231|Bei Töfffahrern beliebt, gut ausgebaut und kurvenreich.
-AT|weinebene|Weinebene|1668||Steiermark|Wolfsberg|Deutschlandsberg||?|46.840|15.016|3231
-FR|iseran|Col de l'Iseran|2764||Savoyen|Val-d'Isère|Bonneval-sur-Arc|12|11-5|45.417|7.031|3334|Einer der höchsten asphaltierten Alpenpässe, rau und einsam.
+AT|loibl|Loiblpass|1368||Kärnten|Ferlach|Tržič (SLO)||?|46.43917|14.26667|3231
+AT|soelk|Sölkpass|1788||Steiermark|Gröbming|Murau||11-5|47.27139|14.07944|3433|Ruhige, schmale Strasse über die Niederen Tauern.
+AT|triebener|Triebener Tauern|1274||Steiermark|Trieben|Möderbrugg||?|47.43417|14.48361|2131
+AT|gaberl|Gaberl|1547||Steiermark|Köflach|Weisskirchen Steiermark||?|47.1075|14.91667|3231
+AT|praebichl|Präbichl|1226||Steiermark|Vordernberg|Eisenerz||?|47.52417|14.9475|2131|Am Erzberg vorbei.
+AT|seeberg|Steirischer Seeberg|1246||Steiermark|Gusswerk|Aflenz||?|47.62583|15.28194|3231
+AT|soboth|Soboth|1347||Steiermark|Lavamünd|Eibiswald||?|46.66833|15.01|4231|Bei Töfffahrern beliebt, gut ausgebaut und kurvenreich.
+AT|weinebene|Weinebene|1668||Steiermark|Wolfsberg|Deutschlandsberg||?|46.84|15.01639|3231
+FR|iseran|Col de l'Iseran|2764||Savoyen|Val-d'Isère|Bonneval-sur-Arc|12|11-5|45.41694|7.03083|3334|Einer der höchsten asphaltierten Alpenpässe, rau und einsam.
 FR|galibier|Col du Galibier|2642||Savoyen|Valloire|Le Monêtier-les-Bains||11-5|45.064|6.408|4344|Klassiker der Tour de France mit grossem Panorama.
-FR|telegraphe|Col du Télégraphe|1566||Savoyen|Saint-Michel-de-Maurienne|Valloire||?|45.203|6.445|4231|Fast immer in Kombination mit dem Galibier.
-FR|madeleine|Col de la Madeleine|2001||Savoyen|La Chambre|Notre-Dame-de-Briançon||11-5|45.435|6.376|4342
-FR|croixdefer|Col de la Croix de Fer|2067||Savoyen|Allemond|Saint-Jean-de-Maurienne||11-5|45.227|6.203|4343|Stauseen, Schluchten und weite Alpweiden.
-FR|glandon|Col du Glandon|1924||Savoyen|La Chambre|Allemond||11-5|45.240|6.176|4342
-FR|montcenis|Col du Mont-Cenis|2083||Savoyen|Lanslebourg|Susa (I)||11-5|45.260|6.901|3232|Oben an einem grossen Stausee entlang.
-FR|kleinbernhard|Kleiner St. Bernhard|2188||Savoyen|Séez|La Thuile (I)|9|11-5|45.680|6.889|4222|Viele sanfte Kehren mit Blick zum Montblanc-Massiv.
-FR|roselend|Cormet de Roselend|1968||Savoyen|Beaufort-sur-Doron|Bourg-Saint-Maurice||11-5|45.691|6.691|4333|Türkisblauer Stausee und schmale, schöne Kurven.
-FR|saisies|Col des Saisies|1650||Savoyen|Notre-Dame-de-Bellecombe|Beaufort-sur-Doron||?|45.757|6.537|3231
-FR|aravis|Col des Aravis|1486||Savoyen|La Clusaz|Flumet||?|45.872|6.465|3231
-FR|colombiere|Col de la Colombière|1613||Savoyen|Le Grand-Bornand|Cluses||11-5|45.992|6.476|3342
-FR|jouxplane|Col de Joux Plane|1712||Savoyen|Samoëns|Morzine||11-5|46.128|6.706|4442|Schmal und steil, oben Sicht auf den Montblanc.
-FR|jouxverte|Col de la Joux Verte|1760||Savoyen|Montriond|Avoriaz||11-5|46.187|6.77|4342
-FR|ramaz|Col de la Ramaz|1619||Savoyen|Mieussy|Taninges||?|46.163|6.58|4343
-FR|granier|Col du Granier|1134||Isère und Chartreuse|Chambéry|Saint-Pierre-d'Entremont||?|45.47|5.91|3232
-FR|cucheron|Col du Cucheron|1140||Isère und Chartreuse|Saint-Pierre-de-Chartreuse|Saint-Pierre-d'Entremont||?|45.37|5.83|3331
-FR|sarenne|Col de Sarenne|1999||Isère und Chartreuse|L'Alpe d'Huez|Mizoën||11-5|45.09|6.13|4544|Einspurig, rau und abgelegen hinter Alpe d'Huez.
-FR|ornon|Col d'Ornon|1371||Isère und Chartreuse|Le Bourg-d'Oisans|Entraigues||?|45.03|5.97|2332
-FR|lautaret|Col du Lautaret|2058||Südliche Alpen|Le Bourg-d'Oisans|Briançon||?|45.035|6.405|2122|Breite Strasse mit Blick auf die Gletscher der Meije.
-FR|izoard|Col d'Izoard|2356||Südliche Alpen|Arvieux|Briançon|12|10-6|44.820|6.735|4343|Mondlandschaft aus Fels und Geröll bei der Casse Déserte.
-FR|granon|Col de Granon|2413||Südliche Alpen|Saint-Chaffrey|||11-5|44.963|6.61|4554|Steile Sackgasse hoch über Briançon.|Die Strasse endet oben, du fährst gleich zurück.
-FR|agnel|Col Agnel|2744||Südliche Alpen|Molines-en-Queyras|Pontechianale (I)|14|11-5|44.685|6.979|4353|Hoher Grenzpass, auf der italienischen Seite sehr steil.
-FR|montgenevre|Col de Montgenèvre|1854||Südliche Alpen|Briançon|Cesana Torinese (I)||?|44.931|6.723|3121
-FR|echelle|Col de l'Échelle|1762||Südliche Alpen|Névache|Bardonecchia (I)||11-5|45.03|6.65|4433
-FR|vars|Col de Vars|2109||Südliche Alpen|Guillestre|Saint-Paul-sur-Ubaye||?|44.539|6.703|3232
-FR|larche|Col de Larche|1991||Südliche Alpen|Jausiers|Argentera (I)|7||44.422|6.899|3121
+FR|telegraphe|Col du Télégraphe|1566||Savoyen|Saint-Michel-de-Maurienne|Valloire||?|45.2025|6.44444|4231|Fast immer in Kombination mit dem Galibier.
+FR|madeleine|Col de la Madeleine|2001||Savoyen|La Chambre|Notre-Dame-de-Briançon||11-5|45.43528|6.37556|4342
+FR|croixdefer|Col de la Croix de Fer|2067||Savoyen|Allemond|Saint-Jean-de-Maurienne||11-5|45.228|6.2027|4343|Stauseen, Schluchten und weite Alpweiden.
+FR|glandon|Col du Glandon|1924||Savoyen|La Chambre|Allemond||11-5|45.24|6.175|4342
+FR|montcenis|Col du Mont-Cenis|2083||Savoyen|Lanslebourg|Susa (I)||11-5|45.26016|6.9009|3232|Oben an einem grossen Stausee entlang.
+FR|kleinbernhard|Kleiner St. Bernhard|2188||Savoyen|Séez|La Thuile (I)|9|11-5|45.68028|6.88389|4222|Viele sanfte Kehren mit Blick zum Montblanc-Massiv.
+FR|roselend|Cormet de Roselend|1968||Savoyen|Beaufort-sur-Doron|Bourg-Saint-Maurice||11-5|45.69111|6.69056|4333|Türkisblauer Stausee und schmale, schöne Kurven.
+FR|saisies|Col des Saisies|1650||Savoyen|Notre-Dame-de-Bellecombe|Beaufort-sur-Doron||?|45.76159|6.53334|3231
+FR|aravis|Col des Aravis|1486||Savoyen|La Clusaz|Flumet||?|45.8725|6.46472|3231
+FR|colombiere|Col de la Colombière|1613||Savoyen|Le Grand-Bornand|Cluses||11-5|45.9923|6.4758|3342
+FR|jouxplane|Col de Joux Plane|1712||Savoyen|Samoëns|Morzine||11-5|46.13278|6.71139|4442|Schmal und steil, oben Sicht auf den Montblanc.
+FR|jouxverte|Col de la Joux Verte|1760||Savoyen|Montriond|Avoriaz||11-5|46.19972|6.75944|4342
+FR|ramaz|Col de la Ramaz|1619||Savoyen|Mieussy|Taninges||?|46.15939|6.58056|4343
+FR|granier|Col du Granier|1134||Isère und Chartreuse|Chambéry|Saint-Pierre-d'Entremont||?|45.48057|5.91515|3232
+FR|cucheron|Col du Cucheron|1140||Isère und Chartreuse|Saint-Pierre-de-Chartreuse|Saint-Pierre-d'Entremont||?|45.36544|5.83445|3331
+FR|sarenne|Col de Sarenne|1999||Isère und Chartreuse|L'Alpe d'Huez|Mizoën||11-5|45.08737|6.14917|4544|Einspurig, rau und abgelegen hinter Alpe d'Huez.
+FR|ornon|Col d'Ornon|1371||Isère und Chartreuse|Le Bourg-d'Oisans|Entraigues||?|45.00833|5.96701|2332
+FR|lautaret|Col du Lautaret|2058||Südliche Alpen|Le Bourg-d'Oisans|Briançon||?|45.03528|6.405|2122|Breite Strasse mit Blick auf die Gletscher der Meije.
+FR|izoard|Col d'Izoard|2356||Südliche Alpen|Arvieux|Briançon|12|10-6|44.82|6.7352|4343|Mondlandschaft aus Fels und Geröll bei der Casse Déserte.
+FR|granon|Col de Granon|2413||Südliche Alpen|Saint-Chaffrey|||11-5|44.96278|6.61111|4554|Steile Sackgasse hoch über Briançon.|Die Strasse endet oben, du fährst gleich zurück.
+FR|agnel|Col Agnel|2744||Südliche Alpen|Molines-en-Queyras|Pontechianale (I)|14|11-5|44.685|6.97944|4353|Hoher Grenzpass, auf der italienischen Seite sehr steil.
+FR|montgenevre|Col de Montgenèvre|1854||Südliche Alpen|Briançon|Cesana Torinese (I)||?|44.93083|6.72333|3121
+FR|echelle|Col de l'Échelle|1762||Südliche Alpen|Névache|Bardonecchia (I)||11-5|45.0264|6.6569|4433
+FR|vars|Col de Vars|2109||Südliche Alpen|Guillestre|Saint-Paul-sur-Ubaye||?|44.5389|6.70275|3232
+FR|larche|Col de Larche|1991||Südliche Alpen|Jausiers|Argentera (I)|7||44.42167|6.89861|3121
 FR|bonette|Col de la Bonette|2715||Südliche Alpen|Jausiers|Saint-Étienne-de-Tinée|12|11-5|44.327|6.807|4344|Eine der höchsten Strassen der Alpen, oben kahl und weit.
-FR|allos|Col d'Allos|2250||Südliche Alpen|Barcelonnette|Allos||11-5|44.298|6.594|4544|Schmal und stark ausgesetzt über der Schlucht.
-FR|cayolle|Col de la Cayolle|2327||Südliche Alpen|Barcelonnette|Guillaumes|11|11-5|44.259|6.744|4443|Einsam, grün und kurvenreich am Nationalpark Mercantour.
-FR|champs|Col des Champs|2087||Südliche Alpen|Colmars|Saint-Martin-d'Entraunes||11-5|44.176|6.70|4433
-FR|lombarde|Col de la Lombarde|2350||Südliche Alpen|Isola|Vinadio (I)|9|11-5|44.203|7.150|5443|Kehren ohne Ende auf der italienischen Seite.
-FR|noyer|Col du Noyer|1664||Südliche Alpen|Saint-Étienne-en-Dévoluy|Le Noyer||11-5|44.69|5.99|4443
-FR|rousset|Col de Rousset|1254||Südliche Alpen|Die|Vassieux-en-Vercors||?|44.84|5.41|4232|Schön gebaute Kehren vom warmen Süden ins Vercors.
-FR|couillole|Col de la Couillole|1678||Südliche Alpen|Saint-Sauveur-sur-Tinée|Beuil||?|44.09|7.01|4443
-FR|stmartin|Col Saint-Martin|1500||Südliche Alpen|Saint-Martin-Vésubie|Saint-Sauveur-sur-Tinée||?|44.07|7.21|3231
-FR|turini|Col de Turini|1607||Südliche Alpen|La Bollène-Vésubie|Sospel||?|43.978|7.392|5443|Berühmt durch die Rallye Monte Carlo, Kehre an Kehre.
-FR|ventoux|Mont Ventoux|1909||Provence|Bédoin|Malaucène||11-4|44.174|5.279|3243|Kahler weisser Gipfel, oft sehr windig.
-FR|faucille|Col de la Faucille|1323||Französischer Jura|Gex|Les Rousses||?|46.37|6.02|3131|Mit Blick auf den Genfersee und den Montblanc.
-FR|colombier|Grand Colombier|1501||Französischer Jura|Culoz|Artemare||?|45.90|5.76|5453|Extrem steile Strasse hoch über der Rhone.
-FR|schlucht|Col de la Schlucht|1139||Vogesen|Munster|Gérardmer||?|48.063|7.022|3121|Liegt an der Vogesenkammstrasse.
-FR|grandballon|Grand Ballon|1343||Vogesen|Cernay|Le Markstein||11-4|47.90|7.10|3231|Höchster Punkt der Route des Crêtes.
+FR|allos|Col d'Allos|2250||Südliche Alpen|Barcelonnette|Allos||11-5|44.29694|6.59417|4544|Schmal und stark ausgesetzt über der Schlucht.
+FR|cayolle|Col de la Cayolle|2327||Südliche Alpen|Barcelonnette|Guillaumes|11|11-5|44.25914|6.74397|4443|Einsam, grün und kurvenreich am Nationalpark Mercantour.
+FR|champs|Col des Champs|2087||Südliche Alpen|Colmars|Saint-Martin-d'Entraunes||11-5|44.17813|6.7017|4433
+FR|lombarde|Col de la Lombarde|2350||Südliche Alpen|Isola|Vinadio (I)|9|11-5|44.20278|7.15|5443|Kehren ohne Ende auf der italienischen Seite.
+FR|noyer|Col du Noyer|1664||Südliche Alpen|Saint-Étienne-en-Dévoluy|Le Noyer||11-5|44.69256|5.9843|4443
+FR|rousset|Col de Rousset|1254||Südliche Alpen|Die|Vassieux-en-Vercors||?|44.84061|5.406|4232|Schön gebaute Kehren vom warmen Süden ins Vercors.
+FR|couillole|Col de la Couillole|1678||Südliche Alpen|Saint-Sauveur-sur-Tinée|Beuil||?|44.1002|7.0229|4443
+FR|stmartin|Col Saint-Martin|1500||Südliche Alpen|Saint-Martin-Vésubie|Saint-Sauveur-sur-Tinée||?|44.07083|7.22139|3231
+FR|turini|Col de Turini|1607||Südliche Alpen|La Bollène-Vésubie|Sospel||?|43.97757|7.3916|5443|Berühmt durch die Rallye Monte Carlo, Kehre an Kehre.
+FR|ventoux|Mont Ventoux|1909||Provence|Bédoin|Malaucène||11-4|44.17389|5.27722|3243|Kahler weisser Gipfel, oft sehr windig.
+FR|faucille|Col de la Faucille|1323||Französischer Jura|Gex|Les Rousses||?|46.36972|6.01889|3131|Mit Blick auf den Genfersee und den Montblanc.
+FR|colombier|Grand Colombier|1501||Französischer Jura|Culoz|Artemare||?|45.90353|5.76186|5453|Extrem steile Strasse hoch über der Rhone.
+FR|schlucht|Col de la Schlucht|1139||Vogesen|Munster|Gérardmer||?|48.06389|7.02278|3121|Liegt an der Vogesenkammstrasse.
+FR|grandballon|Grand Ballon|1343||Vogesen|Cernay|Le Markstein||11-4|47.90083|7.09861|3231|Höchster Punkt der Route des Crêtes.
 FR|ballondalsace|Ballon d'Alsace|1247||Vogesen|Giromagny|Saint-Maurice-sur-Moselle||?|47.823|6.845|4231
-FR|bonhomme|Col du Bonhomme|949||Vogesen|Kaysersberg|Saint-Dié-des-Vosges||?|48.16|7.08|2121
-FR|platzerwasel|Col du Platzerwasel|1193||Vogesen|Munster|Le Markstein||?|47.98|7.04|3331
-DE|torfhaus|Torfhaus|807||Harz|Bad Harzburg|Braunlage||?|51.80|10.54|2121|Schnelle Strecke durch den Harz mit Blick zum Brocken.
-DE|sonnenberg|Sonnenberg|815||Harz|Sankt Andreasberg|Altenau||?|51.76|10.52|2121
-DE|hahnenklee|Hahnenklee|550||Harz|Goslar|Clausthal-Zellerfeld||?|51.86|10.35|3121
+FR|bonhomme|Col du Bonhomme|949||Vogesen|Kaysersberg|Saint-Dié-des-Vosges||?|48.16488|7.07957|2121
+FR|platzerwasel|Col du Platzerwasel|1193||Vogesen|Munster|Le Markstein||?|47.96944|7.04305|3331
+DE|torfhaus|Torfhaus|807||Harz|Bad Harzburg|Braunlage||?|51.8025|10.53667|2121|Schnelle Strecke durch den Harz mit Blick zum Brocken.
+DE|sonnenberg|Sonnenberg|815||Harz|Sankt Andreasberg|Altenau||?|51.75556|10.51306|2121
+DE|hahnenklee|Hahnenklee|550||Harz|Goslar|Clausthal-Zellerfeld||?|51.85722|10.34|3121
 DE|sieber|Siebertal|520||Harz|Herzberg am Harz|Sankt Andreasberg||?|51.69|10.45|3221|Ruhige Kurven dem Fluss entlang.
 DE|okertal|Okertal|415||Harz|Oker Goslar|Altenau||?|51.85|10.46|4222|Kurven zwischen Felsen, danach am Stausee entlang.
 DE|ravensberg|Ravensberg|659||Harz|Bad Sachsa|||?|51.62|10.53|3331||Die Strasse endet auf dem Berg, du fährst gleich zurück.
@@ -757,7 +763,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const toast=t=>{const e=$('#toast');($('#view').open?$('#view'):$('#crop').open?$('#crop'):dlg.open?dlg:document.body).append(e);e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
 
 // ---------- Speicher: ein Datensatz pro Eintrag, der neuere gewinnt
-const KEY='passrider.v1',KIND=['bike','ride','fuel','service','note','pass','cfg','friend'];
+const KEY='passrider.v1',KIND=['bike','ride','fuel','service','note','pass','cfg','friend','trip'];
 let R={},owner=null,col=null,cloud='local',queue=Promise.resolve();
 try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');R=s.r||{};owner=s.owner||null}catch{}
 const keep=()=>{RI=null;try{localStorage.setItem(KEY,JSON.stringify({r:R,owner}));return true}catch{return false}};
@@ -787,7 +793,7 @@ const near=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){ne
 const hydrate=root=>{for(const i of root.querySelectorAll('img[data-ph]:not([src])'))near.observe(i)};
 async function pic(f){const u=URL.createObjectURL(f);try{const i=new Image;i.src=u;await i.decode();const make=async(w,h,sx,sy,sw,sh,q)=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,sx,sy,sw,sh,0,0,w,h);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));return b.arrayBuffer()},W=i.naturalWidth,H=i.naturalHeight,k=Math.min(1,1400/Math.max(W,H)),m=Math.min(W,H);
   return{id:uid('f'),full:await make(Math.round(W*k),Math.round(H*k),0,0,W,H,.78),thumb:await make(300,300,(W-m)/2,(H-m)/2,m,m,.72)}}finally{URL.revokeObjectURL(u)}}
-let pics=[];
+let pics=[];const photoIds=()=>[...all('ride'),...all('trip')].flatMap(r=>r.ph||[]);
 const picsHtml=()=>pics.map((x,i)=>`<span class="ph pb"><img alt="Foto ${i+1}" ${x.url?`src="${x.url}"`:`data-ph="${esc(x.id)}"`}><button type="button" data-act="picdel" data-arg="${i}" aria-label="Foto ${i+1} entfernen">×</button></span>`).join('')+(pics.length<5?`<label class="ph pb add"><span>${pics.length?'Noch eins':'Foto hinzufügen'}</span><input type="file" id="f-pics" accept="image/*" multiple></label>`:'');
 const picsDraw=()=>{const e=$('#pics');if(e){e.innerHTML=picsHtml();hydrate(e)}};
 
@@ -808,16 +814,18 @@ const starTxt=n=>`<span class="st" role="img" aria-label="${n} von 5 Sternen">${
 const bn=b=>b.nick||b.name;
 const bikes=()=>all('bike').sort((a,b)=>a.arch-b.arch||bn(a).localeCompare(bn(b)));
 const mainBike=()=>{const b=bikes().filter(x=>!x.arch);return b.find(x=>x.id===cfg().bike)||b[0]};
-const logs=b=>[...all('ride'),...all('fuel'),...all('service'),...all('note')].filter(e=>e.bikeId===b);
+const logs=b=>[...all('trip'),...all('ride'),...all('fuel'),...all('service'),...all('note')].filter(e=>e.bikeId===b);
 const kmNow=b=>Math.max(b.km||0,...logs(b.id).map(e=>e.km||0));
-const season=(b,y=nowY())=>{const k=logs(b.id).filter(e=>e.km);const now=k.filter(e=>e.date.startsWith(y)).map(e=>e.km);if(!now.length)return 0;const old=k.filter(e=>e.date<y).map(e=>e.km);const base=old.length?Math.max(...old):b.km?Math.min(b.km,...now):Math.min(...now);return Math.max(0,Math.max(...now)-base)};
+const tripKm=(b,y)=>all('trip').filter(t=>t.bikeId===b.id&&t.date.startsWith(y)).reduce((a,t)=>a+t.dist,0);
+const season=(b,y=nowY())=>Math.max(season0(b,y),Math.round(tripKm(b,y)));
+const season0=(b,y)=>{const k=logs(b.id).filter(e=>e.km);const now=k.filter(e=>e.date.startsWith(y)).map(e=>e.km);if(!now.length)return 0;const old=k.filter(e=>e.date<y).map(e=>e.km);const base=old.length?Math.max(...old):b.km?Math.min(b.km,...now):Math.min(...now);return Math.max(0,Math.max(...now)-base)};
 const use=b=>{let last=null,l=0,L=0,K=0;for(const f of all('fuel').filter(f=>f.bikeId===b.id&&f.km&&f.l).sort((x,y)=>x.km-y.km)){if(last!=null)l+=f.l;if(f.full){if(last!=null&&f.km>last){L+=l;K+=f.km-last}last=f.km;l=0}}return K?L/K*100:null};
 const cost=b=>logs(b.id).filter(e=>e.date.startsWith(today().slice(0,4))).reduce((s,e)=>s+(e.chf||0),0);
 const due=b=>{const o={};for(const s of all('service').filter(s=>s.bikeId===b.id).sort(byDate))if(!o[s.what])o[s.what]=s;const now=kmNow(b);return Object.values(o).flatMap(s=>{const r=[];if(s.nextKm&&s.km!=null){const k=s.km+s.nextKm-now;r.push({k,t:k>0?`${esc(s.what)} in ${fmt(k)} km`:`${esc(s.what)} seit ${fmt(-k)} km fällig`})}
   if(s.nextMo){const[y,m,d]=s.date.split('-').map(Number),x=new Date(y,m-1+s.nextMo,d),z=Math.round((x-new Date())/864e5);r.push({k:z*20,t:z>0?`${esc(s.what)} bis ${MON[x.getMonth()]} ${x.getFullYear()}`:`${esc(s.what)} ist nach Datum fällig`})}return r}).sort((a,b)=>a.k-b.k)};
 const ranked=()=>{const o=R['cfg-order']?.ids||[],ix=id=>{const i=o.indexOf(id);return i<0?1e4:i};return passes().map(p=>({p,...info(p)})).filter(x=>x.ever).sort((a,b)=>b.stars-a.stars||ix(a.p.id)-ix(b.p.id)||a.p.name.localeCompare(b.p.name))};
 const stage=x=>x.done?2:x.ever?1:0;
-const seasons=()=>{const s={[nowY()]:new Set};for(const r of all('ride')){const y=(r.date||'').slice(0,4);if(/^\d{4}$/.test(y))(s[y]??=new Set).add(r.passId)}return Object.keys(s).sort().reverse().map(y=>({y,n:s[y].size,km:bikes().reduce((a,b)=>a+season(b,y),0)}))};
+const seasons=()=>{const s={[nowY()]:new Set};for(const r of [...all('ride'),...all('trip')]){const y=(r.date||'').slice(0,4);if(/^\d{4}$/.test(y)){s[y]??=new Set;if(r.passId)s[y].add(r.passId)}}return Object.keys(s).sort().reverse().map(y=>({y,n:s[y].size,km:bikes().reduce((a,b)=>a+season(b,y),0)}))};
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt())>>>0;return h};
 const mt=(p,done)=>{let h=hash(p.id),x=()=>(h=(h*1103515245+12345)>>>0,(h>>>8)%100/100),top=8+(2600-Math.min(p.h||1000,2600))/2600*18,pts=[[0,54],[30+x()*30,34+x()*10],[70+x()*20,38+x()*8],[120+x()*60,top],[192+x()*16,top+12+x()*8],[222+x()*26,top+6+x()*12],[320,54]];
   return`<svg class="mt" viewBox="0 0 320 56" preserveAspectRatio="none" aria-hidden="true"><path d="M${pts.map(q=>q.map(n=>n.toFixed(0)).join(' ')).join('L')}Z" ${done===1?'fill="var(--acc)" fill-opacity=".17" stroke="var(--acc)" stroke-width="1.7" stroke-linejoin="round" vector-effect="non-scaling-stroke"':`fill="var(--${done?'acc':'idle'})"`}/></svg>`};
@@ -862,20 +870,20 @@ document.addEventListener('visibilitychange',wxAll);addEventListener('online',()
 // ---------- Karte
 const PX=l=>(l-3)*69.5,PY=l=>(49-l)*100,poly=s=>s.split(' ').map(q=>{const[a,b]=q.split(',');return PX(+a).toFixed(1)+','+PY(+b).toFixed(1)}).join(' ');
 const shape=(k,at)=>POLY[k].map(l=>`<polygon points="${poly(l)}" ${at}/>`).join('');
-const mapSvg=(P,o={})=>{const L=o.lands||lands(),O=Object.keys(LAND).filter(k=>!L.includes(k)),dim='fill="light-dark(#dfe6ea,#1b2c37)" stroke="light-dark(#b3c1ca,#33474f)" stroke-width="1" stroke-linejoin="round" vector-effect="non-scaling-stroke"',hi='fill="light-dark(#fff,#2b4a5d)" stroke="light-dark(#6f8b9b,#7fa3b8)" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"';return`<svg viewBox="0 0 900 700" role="img" aria-label="Karte mit den ausgewählten Ländern und ihren Pässen. Zoomen mit zwei Fingern oder Doppeltippen"><rect x="-4000" y="-4000" width="9000" height="9000" fill="light-dark(#c3dce9,#11242f)"/>${NEAR.map(l=>`<polygon points="${poly(l)}" ${dim}/>`).join('')}${O.map(k=>shape(k,dim)).join('')}${L.map(k=>shape(k,hi)).join('')}${LAKES.map(l=>`<polyline points="${poly(l)}" fill="none" stroke="light-dark(#a9cade,#1c4258)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}<g class="ct">${L.map(k=>`<text class="ln" data-x="${PX(CEN[k][0])}" data-y="${PY(CEN[k][1])}" text-anchor="middle" font-weight="600" fill="var(--ink)" opacity=".75">${LAND[k]}</text>`).join('')}${CITY.map(c=>`<text data-x="${PX(c[1])}" data-y="${PY(c[2])}" text-anchor="middle" fill="var(--soft)">${c[0]}</text>`).join('')}</g><g class="pt">${P.filter(p=>p.lat).map(p=>{const i=info(p),d=i.done,c=o.col?.(p);return`<circle data-id="${esc(p.id)}" cx="${PX(p.lon).toFixed(1)}" cy="${PY(p.lat).toFixed(1)}" fill="${c?c[0]:d?'var(--acc)':'light-dark(#fff,#223b4b)'}" stroke="${c?c[1]:i.ever?'var(--acc)':'light-dark(#4f6b7b,#c3d5e0)'}"/>`}).join('')}</g>${loc()&&!o.col?`<circle class="me" cx="${PX(loc().lon)}" cy="${PY(loc().lat)}" fill="#2f8fff" stroke="#fff"/>`:''}<g class="nm"></g></svg>`};
+const mapSvg=(P,o={})=>{const L=o.lands||lands(),O=Object.keys(LAND).filter(k=>!L.includes(k)),dim='fill="light-dark(#dfe6ea,#1b2c37)" stroke="light-dark(#b3c1ca,#33474f)" stroke-width="1" stroke-linejoin="round" vector-effect="non-scaling-stroke"',hi='fill="light-dark(#fff,#2b4a5d)" stroke="light-dark(#6f8b9b,#7fa3b8)" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"';return`<svg viewBox="0 0 900 700" role="img" aria-label="Karte mit den ausgewählten Ländern und ihren Pässen. Zoomen mit zwei Fingern oder Doppeltippen"><rect x="-4000" y="-4000" width="9000" height="9000" fill="light-dark(#c3dce9,#11242f)"/>${NEAR.map(l=>`<polygon points="${poly(l)}" ${dim}/>`).join('')}${O.map(k=>shape(k,dim)).join('')}${L.map(k=>shape(k,hi)).join('')}${LAKES.map(l=>`<polyline points="${poly(l)}" fill="none" stroke="light-dark(#a9cade,#1c4258)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}<g class="ct">${L.map(k=>`<text class="ln" data-x="${PX(CEN[k][0])}" data-y="${PY(CEN[k][1])}" text-anchor="middle" font-weight="600" fill="var(--ink)" opacity=".75">${LAND[k]}</text>`).join('')}${(o.tr?[...CITY,...TOWN.filter(t=>!CITY.some(c=>c[0]===t.name)).map(t=>[t.name,t.lon,t.lat])]:CITY).map(c=>`<text data-x="${PX(c[1])}" data-y="${PY(c[2])}" text-anchor="middle" fill="var(--soft)">${c[0]}</text>`).join('')}</g>${o.tr||''}<g class="pt">${P.filter(p=>p.lat).map(p=>{const i=info(p),d=i.done,c=o.col?.(p);return`<circle data-id="${esc(p.id)}" cx="${PX(p.lon).toFixed(1)}" cy="${PY(p.lat).toFixed(1)}" fill="${c?c[0]:d?'var(--acc)':'light-dark(#fff,#223b4b)'}" stroke="${c?c[1]:i.ever?'var(--acc)':'light-dark(#4f6b7b,#c3d5e0)'}"/>`}).join('')}</g>${loc()&&!o.col?`<circle class="me" cx="${PX(loc().lon)}" cy="${PY(loc().lat)}" fill="#2f8fff" stroke="#fff"/>`:''}${o.mv?'<circle class="mv" fill="#fff" stroke="var(--m)"/>':''}<g class="nm"></g></svg>`};
 const landBox=(ls=lands())=>{const q=ls.flatMap(k=>POLY[k]).flatMap(l=>l.split(' ')).map(t=>t.split(',').map(Number));return boxOf(q.map(t=>PX(t[0])),q.map(t=>PY(t[1])),1.06)};
 // Karte mit Fingern: zoomen, schieben, doppeltippen
 const RAT=1.18;
 const boxOf=(x,y,m)=>{const a=Math.min(...x),b=Math.max(...x),c=Math.min(...y),d=Math.max(...y),w=Math.max(b-a,(d-c)*RAT,60)*m;return[(a+b)/2-w/2,(c+d)/2-w/RAT/2,w,w/RAT]};
 const fitBox=P=>{const q=P.filter(p=>p.lat);return q.length?boxOf(q.map(p=>PX(p.lon)),q.map(p=>PY(p.lat)),1.13):landBox()};
-function mapView(box,P,o){const svg=$('svg',box),pts=P.filter(p=>p.lat),fit=landBox(o.lands),MIN=34;let v=o.vb?[...o.vb]:[...fit],raf=0;
+function mapView(box,P,o){const svg=$('svg',box),pts=P.filter(p=>p.lat),fit=o.fit||landBox(o.lands),MIN=o.min||34;let v=o.vb?[...o.vb]:[...fit],raf=0;
   const dots=[...svg.querySelectorAll('.pt circle')],pos=Object.fromEntries(pts.map(p=>[p.id,p]));
   const draw=()=>{raf=0;const W=box.clientWidth||340,u=v[2]/W;svg.setAttribute('viewBox',v.map(n=>n.toFixed(2)).join(' '));
     for(const c of dots){const on=c.dataset.id===o.pick;c.setAttribute('r',(on?8:u>2?2.7:u>.9?3.4:4.6)*u);c.setAttribute('stroke-width',(on?3.5:u>2?1:u>.9?1.3:1.6)*u);c.style.stroke=on?'var(--m)':''}
     const used=[];const free=(x,y,w,h)=>{if(used.some(b=>x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1]))return false;used.push([x,y,w,h]);return true};
     let h='';if(u<.52)for(const p of pts){const x=PX(p.lon),y=PY(p.lat);if(x<v[0]||x>v[0]+v[2]||y<v[1]||y>v[1]+v[3])continue;const w=p.name.length*6.3*u;const L=x+w+10*u>v[0]+v[2],X=L?x-w-9*u:x+9*u;if(free(X,y-7*u,w,14*u))h+=`<text x="${X.toFixed(2)}" y="${(y+4*u).toFixed(2)}" font-size="${(12.5*u).toFixed(3)}" font-weight="500" fill="var(--ink)" stroke="light-dark(#fff,#182c39)" stroke-width="${(3*u).toFixed(3)}" paint-order="stroke" stroke-linejoin="round">${esc(p.name)}</text>`}
     $('.nm',svg).innerHTML=h;
-    const me=$('.me',svg);if(me){me.setAttribute('r',6.5*u);me.setAttribute('stroke-width',2.6*u)}
+    for(const me of svg.querySelectorAll('.me,.mv')){me.setAttribute('r',6.5*u);me.setAttribute('stroke-width',2.6*u)}
     if(!o.place)for(const p of pts)used.push([PX(p.lon)-3*u,PY(p.lat)-3*u,6*u,6*u]);
     for(const t of svg.querySelectorAll('.ct text')){const ln=t.classList.contains('ln'),x=+t.dataset.x,y=+t.dataset.y,w=t.textContent.length*(ln?8:6.4)*u,ok=x>v[0]&&x<v[0]+v[2]&&(!ln||u>.95)&&free(x-w/2,y-10*u,w,13*u);t.style.display=ok?'':'none';t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('font-size',(ln?14:11.5)*u)}
     const z=v[2]<fit[2]*.97;box.style.touchAction=z?'none':'pan-y';const b=$('.mreset',box),mp=$('.mpass',box);if(b)b.hidden=!z;if(mp)mp.hidden=z||!pts.length;o.save?.(z?[...v]:null)};
@@ -895,7 +903,7 @@ function mapView(box,P,o){const svg=$('svg',box),pts=P.filter(p=>p.lat),fit=land
   box.addEventListener('pointermove',e=>{if(!mouse||!(e.buttons&1)){mouse=null;return}const dx=e.clientX-mouse[0],dy=e.clientY-mouse[1];if(Math.hypot(dx,dy)>5)moved=true;const u=v[2]/box.clientWidth;v[0]=mouse[2][0]-dx*u;v[1]=mouse[2][1]-dy*u;clamp();go()});
   box.addEventListener('click',e=>{if(e.target.closest('.mreset')){slide([...fit]);return}if(moved)return;const n=performance.now();if(n-last<330&&Math.hypot(e.clientX-lx,e.clientY-ly)<30){last=0;glide(e.clientX,e.clientY,v[2]<190?fit[2]:v[2]/3.4);return}last=n;lx=e.clientX;ly=e.clientY;
     const[x,y]=at(e.clientX,e.clientY),u=v[2]/box.clientWidth;if(o.place){o.place(x,y,svg);go();return}const c=pts.map(p=>[Math.hypot(PX(p.lon)-x,PY(p.lat)-y),p.id]).sort((a,b)=>a[0]-b[0])[0];o.pick=c&&c[0]<26*u?c[1]:null;o.tap(o.pick);go()});
-  draw();return()=>{const s=[...v];v=fitBox(pts);clamp();const t=[...v];v=s;slide(t)}}
+  draw();svg.redraw=draw;return()=>{const s=[...v];v=fitBox(pts);clamp();const t=[...v];v=s;slide(t)}}
 
 
 // ---------- Ansichten
@@ -918,18 +926,19 @@ home(){const P=mine(),n=P.filter(p=>info(p).done).length,b=mainBike(),seed=today
   <div style="padding:14px 6px 0"><div style="display:flex;align-items:baseline;gap:10px"><span class="big">${n}</span><span style="font-size:18px">von ${P.length} Pässen</span><button class="liq pill" data-sheet="years" aria-label="Saison ${yr()}, andere wählen" style="margin-left:auto;font-weight:600;padding:0 14px;align-self:center">${yr()}<svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="bar" style="width:190px"><i style="width:${n/P.length*100}%"></i></div>${wxSlot(loc(),'','home')}</div>
   <div style="display:flex;gap:8px;padding:16px 2px 0"><button class="liq pill" data-${b?'tab="garage"':'sheet="bike"'}><svg class="i" viewBox="0 0 24 24"><circle cx="5.500" cy="16.500" r="3.500"/><circle cx="18.500" cy="16.500" r="3.500"/><path d="M5.500 16.500l3.500-6h5.500l4 6M14.500 10.500L13 7h3"/></svg><span>${b?esc(bn(b)):'Motorrad'}</span></button><button class="liq pill" data-act="loc">${pin}<span>${loc()?'Ab '+esc(loc().name.replace(/^bei /,'')):'Standort'}</span></button>${canGps()?'<button class="liq round" data-sheet="loc" aria-label="Anderen Ort wählen"><svg class="i" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></svg></button>':''}</div>
   <div class="card" style="margin-top:32px">${s?`<div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div><span class="soft sm">${loc()?`Am nächsten bei dir, ${away(s)}`:'Dein nächster Pass'}</span><h2 style="font-size:28px;letter-spacing:-.6px;line-height:1.15">${esc(s.name)}</h2><span class="soft">${esc(s.from)} nach ${esc(s.to)}</span></div><span style="white-space:nowrap;padding-top:18px;text-align:right;flex:none"><span style="font-size:27px;font-weight:300">${fmt(s.h)}</span> m${wxSlot(s,s.h,'card')}</span></div><div style="margin:12px 0 14px">${mt(s,rides(s.id).length?1:0)}</div><div class="row">${dif(s.d)}<div style="display:flex;gap:8px"><button class="btn q" data-act="next">Anderer</button><button class="btn" data-sheet="pass" data-arg="${s.id}">Ansehen</button></div></div>`:'<h2>Alles gefahren, was gerade offen ist</h2><p class="soft">Stark. Trage eigene Pässe ein oder warte auf die nächste Saison.</p>'}</div>
-  <h2 class="sec">Alle Pässe</h2><div class="lands" role="group" aria-label="Länder auswählen">${Object.entries(LAND).map(([k,t])=>{const q=POLY[k].flatMap(l=>l.split(' ')).map(z=>z.split(',').map(Number)),x=q.map(z=>PX(z[0])),y=q.map(z=>PY(z[1])),a=Math.min(...x),c=Math.min(...y),w=Math.max(...x)-a,h=Math.max(...y)-c,m=Math.max(w,h),on=lands().includes(k);return`<button data-act="land" data-arg="${k}" aria-pressed="${on}"${ui.fresh===k?' class="fresh"':''}><span class="orb liq"><svg viewBox="${a+w/2-m/2} ${c+h/2-m/2} ${m} ${m}" aria-hidden="true">${shape(k,'vector-effect="non-scaling-stroke"')}</svg></span><span>${t}</span></button>`}).join('')}</div><div class="tools"><div class="seg liq" id="vs" style="--n:2;--i:${ui.view==='map'?1:0}"><i class="drop"></i><button data-act="view" data-arg="list" aria-pressed="${ui.view==='list'}">Liste</button><button data-act="view" data-arg="map" aria-pressed="${ui.view==='map'}">Karte</button></div>
+  ${tourOf().ids.length?`<button class="card item" data-sheet="tour" style="margin:12px 0 0"><div><span class="soft sm">Deine Tour</span><b style="display:block">${esc(andList(tourOf().ids.map(i=>short(passOf(i).name))))}</b></div><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`:''}<h2 class="sec">Alle Pässe</h2><div class="lands" role="group" aria-label="Länder auswählen">${Object.entries(LAND).map(([k,t])=>{const q=POLY[k].flatMap(l=>l.split(' ')).map(z=>z.split(',').map(Number)),x=q.map(z=>PX(z[0])),y=q.map(z=>PY(z[1])),a=Math.min(...x),c=Math.min(...y),w=Math.max(...x)-a,h=Math.max(...y)-c,m=Math.max(w,h),on=lands().includes(k);return`<button data-act="land" data-arg="${k}" aria-pressed="${on}"${ui.fresh===k?' class="fresh"':''}><span class="orb liq"><svg viewBox="${a+w/2-m/2} ${c+h/2-m/2} ${m} ${m}" aria-hidden="true">${shape(k,'vector-effect="non-scaling-stroke"')}</svg></span><span>${t}</span></button>`}).join('')}</div><div class="tools"><div class="seg liq" id="vs" style="--n:2;--i:${ui.view==='map'?1:0}"><i class="drop"></i><button data-act="view" data-arg="list" aria-pressed="${ui.view==='list'}">Liste</button><button data-act="view" data-arg="map" aria-pressed="${ui.view==='map'}">Karte</button></div>
   ${ui.view==='list'?`<input id="q" type="search" placeholder="Pass, Ort oder Region suchen" aria-label="Pass suchen" value="${esc(ui.q)}"><select id="reg" aria-label="Region">${opt([...new Set(P.map(p=>p.reg))],ui.reg,'Alle Regionen')}</select><select id="dif" aria-label="Schwierigkeit">${opt([['l','Leicht'],['m','Mittel'],['s','Anspruchsvoll']],ui.dif,'Jede Stufe')}</select><select id="state" aria-label="Status">${opt([['open',yr()+' noch offen'],['done',yr()+' gefahren'],['new','Noch nie gefahren']],ui.state,'Alle')}</select><select id="sort" aria-label="Sortieren">${opt([['km','Nach Entfernung'],['h','Nach Höhe'],['name','Nach Name']],ui.sort==='km'&&!loc()?'h':ui.sort)}</select>`:''}</div>
   <button class="btn q on" style="width:100%;margin-bottom:12px;border-color:var(--on2)" data-sheet="ownpass">Eigenen Pass hinzufügen</button><div id="list">${ui.view==='list'?listHtml():mapHtml()}</div>`},
 rank(){const l=ranked(),P=mine();return`<header><h1>Rangliste</h1>${gear}</header><p style="padding:4px 4px 84px">Alle Jahre, nur deine Sterne zählen.</p>
   ${l.length?l.map((x,i)=>{const up=l[i-1]?.stars===x.stars,dn=l[i+1]?.stars===x.stars;return`<div class="card item"><span style="font-size:27px;font-weight:300;width:34px;text-align:center">${i+1}</span><div><button data-sheet="pass" data-arg="${esc(x.p.id)}" style="border:0;background:none;padding:4px 0;text-align:left;width:100%"><b style="display:block">${esc(x.p.name)}</b>${starTxt(x.stars)}<br>${dif(x.d)}</button></div>${up||dn?`<span style="display:flex">${[[up,-1,'höher','M6 15l6-6 6 6'],[dn,1,'tiefer','M6 9l6 6 6-6']].map(q=>`<button class="round" style="border:0;background:none;${q[0]?'':'visibility:hidden'}" data-act="move" data-arg="${esc(x.p.id)}" data-by="${q[1]}" aria-label="${esc(x.p.name)} ${q[2]}"><svg class="i" viewBox="0 0 24 24"><path d="${q[3]}"/></svg></button>`).join('')}</span>`:''}</div>`}).join('')+(l.some((x,i)=>l[i+1]?.stars===x.stars)?'<p class="sm" style="color:var(--on2);padding:4px 6px">Bei gleich vielen Sternen bestimmst du die Reihenfolge mit den Pfeilen.</p>':''):`<div class="card"><h2 style="font-size:22px">Noch leer</h2><p class="soft" style="margin:6px 0 14px">Hake deinen ersten Pass ab und gib ihm Sterne. Dann entsteht hier deine Rangliste.</p><button class="btn" data-sheet="ride">Pass abhaken</button></div>`}
-  <h2 class="sec">Deine Saisons</h2><div class="card">${yearRows()}<div class="acts" style="margin-top:16px"><button class="btn" data-sheet="mates">Mit Kollegen vergleichen</button><button class="btn q" data-sheet="card" data-arg="${yr()}">Saison ${yr()} als Bild</button></div></div>
+  <h2 class="sec">Deine Saisons</h2><div class="card">${yearRows()}<div class="acts" style="margin-top:16px"><button class="btn" data-sheet="mates">Mit Kollegen vergleichen</button><button class="btn q" data-sheet="card" data-arg="${yr()}">Saison ${yr()} als Bild</button>${all('trip').some(t=>t.date.startsWith(yr()))?`<button class="btn q" data-sheet="smap" data-arg="${yr()}">Alle Strecken ${yr()} auf der Karte</button>`:''}</div></div>
   <h2 class="sec">Fortschritt ${yr()} nach Land</h2><div class="card">${[...lands(),''].map(k=>{const a=P.filter(p=>(p.land||'')===k);if(!a.length)return'';const row=(t,q,big)=>{const d=q.filter(p=>info(p).done).length;return`<div class="row" style="margin:${big?'10px 0 5px':'8px 0 4px'}"><span${big?' style="font-weight:600;font-size:17px"':' class="sm"'}>${t}</span><span class="soft${big?'':' sm'}">${d} von ${q.length}</span></div><div class="bar" style="background:var(--line)"><i style="width:${d/q.length*100}%"></i></div>`};return row(LAND[k]||'Eigene Pässe',a,1)+(k?`<details class="rg"><summary class="soft sm" style="min-height:44px;line-height:44px;cursor:pointer">Nach Region</summary>${[...new Set(a.map(p=>p.reg))].map(g=>row(g,a.filter(p=>p.reg===g))).join('')}</details>`:'')}).join('')}</div>`},
-diary(){const T={ride:'Fahrten',fuel:'Tanken',service:'Service',note:'Notizen'},l=Object.keys(T).filter(k=>!ui.log||ui.log===k).flatMap(all).sort(byDate);let y='';
+diary(){const T={ride:'Pässe',trip:'Eingelesene Fahrten',fuel:'Tanken',service:'Service',note:'Notizen'},l=Object.keys(T).filter(k=>!ui.log||ui.log===k).flatMap(all).filter(e=>ui.log||!tripOf(e)).sort(byDate);let y='';
   return`<header><h1>Tagebuch</h1>${gear}</header><div style="height:92px"></div><select id="log" aria-label="Einträge filtern" style="margin-bottom:14px">${opt(Object.entries(T),ui.log,'Alle Einträge')}</select>
   ${l.length?l.map(e=>{const b=R[e.bikeId],p=e.kind==='ride'&&passOf(e.passId),Y=(e.date||'').slice(0,4),h=Y!==y?`<h2 class="sec">${esc(y=Y)}</h2>`:'';
+    if(e.kind==='trip'){const rs=tripRides(e.id);return h+`<button class="card item" data-sheet="trip" data-id="${esc(e.id)}"><div><span class="soft sm">${day(e.date)}</span><b style="display:block">${esc(e.name)}</b>${rs.map(x=>`<span class="sm" style="display:block">${esc(passOf(x.passId)?.name||'Pass')} ${starTxt(x.stars)}</span>`).join('')}<span class="soft sm">${[fmt(e.dist,1)+' km',dur(e.min),b&&!b.del&&esc(bn(b))].filter(Boolean).join(', ')}</span>${e.note?`<p class="sm" style="margin-top:4px;white-space:pre-line;overflow-wrap:anywhere">${esc(e.note)}</p>`:''}</div>${thumb(e)}</button>${strip(e)}${rs.map(strip).join('')}`}
     const t=p?esc(p.name):e.kind==='ride'?'Pass':e.kind==='fuel'?`Getankt, ${fmt(e.l,1)} l`:e.kind==='service'?'Service: '+esc(e.what):esc(e.title||'Notiz');
-    return h+`<button class="card item" data-sheet="${e.kind}" data-id="${esc(e.id)}"><div><span class="soft sm">${day(e.date)}</span><b style="display:block">${t}</b>${e.kind==='ride'?starTxt(e.stars)+'<br>':''}<span class="soft sm">${[e.km!=null&&fmt(e.km)+' km',e.chf!=null&&'Fr. '+fmt(e.chf,2),b&&!b.del&&esc(bn(b))].filter(Boolean).join(', ')}</span>${e.note?`<p class="sm" style="margin-top:4px;white-space:pre-line;overflow-wrap:anywhere">${esc(e.note)}</p>`:''}</div></button>${strip(e)}`}).join(''):`<div class="card"><h2 style="font-size:22px">Deine Geschichte beginnt hier</h2><p class="soft" style="margin:6px 0 14px">Fahrten, Tankstopps, Service und Notizen landen nach Datum in diesem Tagebuch.</p><button class="btn" data-sheet="add">Ersten Eintrag machen</button></div>`}`},
+    return h+`<button class="card item" data-sheet="${e.kind}" data-id="${esc(e.id)}"><div><span class="soft sm">${day(e.date)}</span><b style="display:block">${t}</b>${e.kind==='ride'?starTxt(e.stars)+'<br>':''}<span class="soft sm">${[e.km!=null&&fmt(e.km)+' km',e.chf!=null&&'Fr. '+fmt(e.chf,2),b&&!b.del&&esc(bn(b))].filter(Boolean).join(', ')}</span>${e.note?`<p class="sm" style="margin-top:4px;white-space:pre-line;overflow-wrap:anywhere">${esc(e.note)}</p>`:''}</div></button>${strip(e)}${linkA(e)?`<div style="margin:-2px 0 14px">${linkA(e).replace('btn q','btn q on')}</div>`:''}`}).join(''):`<div class="card"><h2 style="font-size:22px">Deine Geschichte beginnt hier</h2><p class="soft" style="margin:6px 0 14px">Fahrten, Tankstopps, Service und Notizen landen nach Datum in diesem Tagebuch.</p><button class="btn" data-sheet="add">Ersten Eintrag machen</button></div>`}`},
 garage(){const l=bikes(),mb=mainBike();return`<header><h1>Garage</h1>${gear}</header><div style="height:100px"></div>${l.map(b=>{const n=new Set(all('ride').filter(r=>r.bikeId===b.id).map(r=>r.passId)).size,u=use(b),d=due(b);return`<section class="card" style="margin-bottom:14px${b.arch?';opacity:.8':''}">${b.photo&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.photo)?`<img class="photo" alt="${esc(bn(b))}" src="${b.photo}">`:''}<div class="row" style="flex-wrap:nowrap"><div><h2 style="font-size:23px;line-height:1.2">${esc(bn(b))}</h2>${b.nick?`<span style="display:block">${esc(b.name)}</span>`:''}<span class="soft sm">${[b.year,b.ccm&&fmt(b.ccm)+' cm³',b.ps&&b.ps+' PS',b.a2&&'35 kW',b.kg&&fmt(b.kg)+' kg'+(b.dry?' trocken':''),b.arch?'archiviert':b.id===mb?.id?'Standard':''].filter(Boolean).map(esc).join(', ')}</span></div><button class="btn q" data-sheet="bike" data-id="${esc(b.id)}">Ändern</button></div>
   <div class="facts"><div><span class="soft sm">Kilometerstand</span><b>${kmNow(b)?fmt(kmNow(b))+' km':'–'}</b></div><div><span class="soft sm">Diese Saison</span><b>${fmt(season(b))} km</b></div><div><span class="soft sm">Pässe</span><b>${n}</b></div><div><span class="soft sm">Verbrauch</span><b>${u?fmt(u,1)+' l/100 km':'–'}</b></div><div><span class="soft sm">Tank</span><b>${b.tank?fmt(b.tank,b.tank%1?1:0)+' l':'–'}</b></div><div><span class="soft sm">Reichweite</span><b>${b.tank&&u?'etwa '+fmt(Math.round(b.tank/u*10)*10)+' km':'–'}</b></div><div><span class="soft sm">Kosten dieses Jahr</span><b>Fr. ${fmt(cost(b),2)}</b></div></div>
   ${b.tank&&!u?'<p class="soft sm" style="margin:-4px 0 12px">Die Reichweite erscheint, sobald du zweimal vollgetankt eingetragen hast.</p>':''}<b style="font-size:15px">Nächster Service</b>${d.length?d.map(x=>`<div class="sm" style="margin-top:4px"><i class="dot" style="background:var(--${x.k<=0?'s':x.k<800?'m':'l'})"></i>${x.t}</div>`).join(''):'<p class="soft sm">Trage einen Service mit Intervall ein, dann erscheint er hier.</p>'}</section>`}).join('')}
@@ -963,6 +972,93 @@ const noteF=e=>F('Notiz',`<textarea name="note" id="f-note" rows="3" maxlength="
 const acts=e=>`<div class="acts"><button class="btn">Speichern</button>${e.id?`<button type="button" class="btn bad" data-act="del" data-arg="${esc(e.id)}">Löschen</button>`:''}</div>`;
 const maps=(p,app,way,noHw)=>{const C={I:'Italien',F:'Frankreich',A:'Österreich',SLO:'Slowenien'},g=s=>{const m=/ \((I|F|A|SLO)\)$/.exec(s);return m?s.slice(0,m.index)+', '+C[m[1]]:s+(p.land?', '+LAND[p.land]:'')},P=g(p.name),[a,b]=way==='rev'?[p.to,p.from]:[p.from,p.to],E=encodeURIComponent;const one=way==='start'?(p.from?g(p.from):P):null,dest=one||(b?g(b):P),via=one||!b?[]:[g(a),P];
   return app==='apple'?`https://maps.apple.com/directions?destination=${E(dest)}${via.map(v=>'&waypoint='+E(v)).join('')}&mode=driving${noHw?'&avoid=highways':''}`:`https://www.google.com/maps/dir/?api=1&destination=${E(dest)}${via.length?'&waypoints='+E(via.join('|')):''}&travelmode=driving`};
+// ---------- Gefahrene Strecken: verschlüsselt als kurze Punktliste, auf etwa 10 m genau
+const ROUGH=new Set('lenzerheide saanenmoeser croix chasseral weissenstein passwang wildhaus sattel luzisteig kreuzweg kaelbele hochstrasse presolana ciampigotto valles pellegrino sestriere sancarlo glockner namlos postalm iselsberg villacher ballondalsace sieber okertal ravensberg feldbergtaunus wispertal bretterschachten scheiben arbersee'.split(' '));
+const enc=P=>{let o='',a=0,b=0;const e=v=>{v=v<0?~(v<<1):v<<1;while(v>=32){o+=String.fromCharCode((32|v&31)+63);v>>=5}o+=String.fromCharCode(v+63)};for(const p of P){const x=Math.round(p[0]*1e5),y=Math.round(p[1]*1e5);e(x-a);e(y-b);a=x;b=y}return o};
+const DEC=new Map,dec=t=>{if(DEC.has(t))return DEC.get(t);const P=[];let i=0,a=0,b=0;const g=()=>{let s=0,v=0,c;do{c=t.charCodeAt(i++)-63;v|=(c&31)<<s;s+=5}while(c>=32);return v&1?~(v>>1):v>>1};while(i<t.length){a+=g();b+=g();P.push([a/1e5,b/1e5])}DEC.set(t,P);return P};
+const kmP=(a,b)=>{const r=Math.PI/180,y=(a[0]-b[0])*r,x=(a[1]-b[1])*r*Math.cos((a[0]+b[0])/2*r);return 6371*Math.hypot(x,y)};
+const cum=P=>{const d=[0];for(let i=1;i<P.length;i++)d.push(d[i-1]+kmP(P[i-1],P[i]));return d};
+const at=(P,D,k)=>{let a=0,b=D.length-1;while(b-a>1){const m=a+b>>1;D[m]<=k?a=m:b=m}const q=D[b]>D[a]?Math.min(1,Math.max(0,(k-D[a])/(D[b]-D[a]))):0;return[P[a][0]+(P[b][0]-P[a][0])*q,P[a][1]+(P[b][1]-P[a][1])*q]};
+const slim=(P,tol)=>{const c=Math.cos(P[0][0]*Math.PI/180)*111.32,X=P.map(p=>[p[1]*c,p[0]*111.32]),k=new Uint8Array(P.length);k[0]=k[P.length-1]=1;const st=[[0,P.length-1]];while(st.length){const[a,b]=st.pop(),[ax,ay]=X[a],dx=X[b][0]-ax,dy=X[b][1]-ay,L=dx*dx+dy*dy;let m=tol,n=0;for(let i=a+1;i<b;i++){const px=X[i][0]-ax,py=X[i][1]-ay,t=L?Math.max(0,Math.min(1,(px*dx+py*dy)/L)):0,d=Math.hypot(px-t*dx,py-t*dy);if(d>m){m=d;n=i}}if(n){k[n]=1;st.push([a,n],[n,b])}}return P.filter((_,i)=>k[i])};
+const townOf=p=>TOWN.map(t=>[kmP(p,[t.lat,t.lon]),t.name]).sort((a,b)=>a[0]-b[0])[0][1];
+const passKm=(P,D,p)=>{let m=1e9,k=0;for(let i=0;i<P.length;i++){const d=kmP(P[i],[p.lat,p.lon]);if(d<m){m=d;k=D[i]}}return[m,k]};
+function readGpx(txt){const x=new DOMParser().parseFromString(txt,'text/xml'),g=(e,n)=>[...e.getElementsByTagNameNS('*',n)];if(g(x,'parsererror').length||!g(x,'gpx').length)return{bad:'Das ist keine GPX-Datei'};
+  const S0=g(x,'trkseg').map(s=>g(s,'trkpt').map(p=>[+p.getAttribute('lat'),+p.getAttribute('lon'),Date.parse(g(p,'time')[0]?.textContent||''),parseFloat(g(p,'ele')[0]?.textContent)]).filter(p=>isFinite(p[0])&&isFinite(p[1])&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180&&(p[0]||p[1]))).filter(s=>s.length>1);
+  if(!S0.length)return{bad:g(x,'rtept').length?'Das ist eine geplante Route, keine gefahrene. Nimm den Export aus einer aufgezeichneten Ausfahrt.':'In dieser Datei ist keine aufgezeichnete Strecke'};
+  let dist=0,pause=0;const P=[];for(const s of S0){let l=null;for(const p of s){if(l){const d=kmP(l,p),t=(p[2]-l[2])/1e3;if(t>0&&d/t>.1||t===0&&d>.2)continue;dist+=d;if(t>60&&d<.15)pause+=t}P.push(p);l=p}}
+  if(P.length<2||dist<.2)return{bad:'Diese Strecke ist zu kurz'};
+  const T=P.map(p=>p[2]).filter(isFinite),t0=T.length>1?T[0]:null,D=cum(P);
+  const f=(p,m)=>{let b=[1e9,0];for(let i=1;i<P.length;i++){const a=P[i-1],c=P[i];if(Math.abs(a[0]-p.lat)>.03||Math.abs(a[1]-p.lon)>.05)continue;const L=D[i]-D[i-1];if(L>.5)continue;const n=Math.max(1,Math.ceil(L/.03));for(let j=0;j<n;j++){const d=kmP([a[0]+(c[0]-a[0])*j/n,a[1]+(c[1]-a[1])*j/n],[p.lat,p.lon]);if(d<b[0])b=[d,D[i-1]]}}return b[0]<=m?b:null};
+  const hits=passes().filter(p=>p.lat).map(p=>{const ro=ROUGH.has(p.id)||p.own,h=f(p,ro?1.5:.5);return h&&{id:p.id,ro,k:h[1]}}).filter(Boolean).sort((a,b)=>a.k-b.k);
+  let tol=.01,L=slim(P,tol);while(L.length>1500&&tol<.2)L=slim(P,tol*=1.6);
+  const dt=t0?new Date(t0):null,date=dt?[dt.getFullYear(),dt.getMonth()+1,dt.getDate()].map(v=>String(v).padStart(2,'0')).join('-'):today();
+  const a=townOf(P[0]),b=townOf(P.at(-1)),N=hits.filter(h=>!h.ro).map(h=>passOf(h.id).name);
+  const E=P.filter(p=>isFinite(p[3])).length>P.length*.9&&new Set(P.map(p=>p[3])).size>5?P.map(p=>p[3]):null;
+  const d={date,t0,min:t0?Math.round((T.at(-1)-t0)/6e4):null,pause:Math.round(pause/60),dist:+dist.toFixed(1),pl:enc(L),hits,name:N.length?andList(N.slice(0,4).map(short)):a===b||kmP(P[0],P.at(-1))<3?'Runde ab '+a:`${a} nach ${b}`};
+  if(E){const n=Math.min(200,P.length),h=[];let j=0;for(let i=0;i<n;i++){const k=D.at(-1)*i/(n-1);while(j<D.length-1&&D[j]<k)j++;h.push(Math.round(E[j]))}d.el={a:0,b:1,h};Object.assign(d,climb(h))}
+  return d}
+const short=n=>n.replace(/^(Passo|Colle|Col|Forcella|Pas)( (del|della|dell'|di|d'|de la|de l'|de|du|des))? ?/,'').replace(/(\S{3,})pass$/,'$1').trim()||n;
+const andList=l=>l.length<2?l[0]||'':l.slice(0,-1).join(', ')+' und '+l.at(-1);
+const climb=h=>{let up=0,down=0,r=h[0];for(const x of h){if(x-r>9){up+=x-r;r=x}else if(r-x>9){down+=r-x;r=x}}return{up:Math.round(up),down:Math.round(down)}};
+const dur=m=>m==null?'':m<60?m+' Min':`${Math.floor(m/60)} Std${m%60?' '+m%60+' Min':''}`;
+const tripOf=e=>{const t=e.trip&&R[e.trip];return t&&!t.del?t:null},tripRides=id=>all('ride').filter(r=>r.trip===id).sort((a,b)=>(a.k||0)-(b.k||0));
+const linkOf=t=>/https:\/\/(?:[\w-]+\.)*getmotobit\.com\/[^\s<>"']*/i.exec(t||'')?.[0]||'';
+const linkA=e=>linkOf(e.link)?`<a class="btn q" href="${esc(linkOf(e.link))}" target="_blank" rel="noopener">Fahrt bei Motobit ansehen</a>`:'';
+const linkF=e=>F('Motobit-Link, wenn du willst',`<input name="link" id="f-link" value="${esc(e.link)}" autocomplete="off" autocapitalize="off" placeholder="Teilen in Motobit, hier einfügen">`);
+const boxT=L=>{const q=L.flat(),x=q.map(p=>PX(p[1])),y=q.map(p=>PY(p[0]));let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const v of x){a=Math.min(a,v);b=Math.max(b,v)}for(const v of y){c=Math.min(c,v);d=Math.max(d,v)}const w=Math.max(b-a,(d-c)*RAT,3)*1.2;return[(a+b)/2-w/2,(c+d)/2-w/RAT/2,w,w/RAT]};
+const pts=P=>P.map(p=>PX(p[1]).toFixed(2)+','+PY(p[0]).toFixed(2)).join(' ');
+const lines=(L,c='')=>`<g>${L.map(P=>`<polyline class="tk b" points="${pts(P)}"/>`).join('')}${L.map(P=>`<polyline class="tk ${c}" points="${pts(P)}"/>`).join('')}</g>`;
+const ALLL=Object.keys(LAND),blue=()=>['var(--acc)','#fff'];
+const trackMap=(id,L,P,o={})=>`<div class="map" id="${id}">${mapSvg(P,{lands:ALLL,col:blue,tr:lines(L,o.c),mv:o.mv})}${RST}</div>`;
+const trackOn=(id,L,P)=>{const m=$('#'+id);if(m)mapView(m,P,{pick:null,lands:ALLL,fit:boxT(L),min:2,tap(){}})};
+const thumb=t=>{const P=dec(t.pl),B=boxT([P]);return`<svg class="tt" viewBox="${B.map(n=>n.toFixed(2)).join(' ')}" aria-hidden="true"><polyline points="${pts(P)}"/></svg>`};
+const kmSug=(d,b)=>{if(!b)return'';const ld=x=>{const z=new Date(x);return[z.getFullYear(),z.getMonth()+1,z.getDate()].map(v=>String(v).padStart(2,'0')).join('-')},E=logs(b.id).filter(e=>e.km).map(e=>[e.date,e.km]);if(b.km)E.push([ld(b.u),b.km]);const A=E.filter(e=>e[0]<=d.date).map(e=>e[1]),B=E.filter(e=>e[0]>d.date).map(e=>e[1]);if(!A.length)return'';const s=Math.round(Math.max(...A)+d.dist);return B.length&&Math.min(...B)<s?'':s};
+let draft=null;
+const zeit=t=>t.t0?`${clock(t.t0)} bis ${clock(t.t0+t.min*6e4)} Uhr`:'';
+// Alles im Umkreis von 1 km um Start und Ziel bleibt draussen
+const secret=(P,p)=>kmP(p,P[0])<1||kmP(p,P.at(-1))<1;
+const openPart=P=>{const L=[];let c=[];const D=cum(P),n=Math.min(6000,Math.ceil(D.at(-1)/.05));for(let i=0;i<=n;i++){const p=at(P,D,D.at(-1)*i/n);if(secret(P,p)){if(c.length>1)L.push(c);c=[]}else c.push(p)}if(c.length>1)L.push(c);return L.map(l=>slim(l,.01))};
+async function getHeights(t){const P=dec(t.pl),D=cum(P),n=200,Q=Array.from({length:n},(_,i)=>at(P,D,D.at(-1)*i/(n-1))),ix=Q.map((p,i)=>secret(P,p)?-1:i).filter(i=>i>=0);if(ix.length<20)throw'kurz';const h=Array(n).fill(null);
+  for(let i=0;i<ix.length;i+=100){const s=ix.slice(i,i+100),x=await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${s.map(k=>Q[k][0].toFixed(4))}&longitude=${s.map(k=>Q[k][1].toFixed(4))}`,{signal:AbortSignal.timeout?.(15000),referrerPolicy:'no-referrer'});if(!x.ok)throw 0;const e=(await x.json()).elevation;if(!Array.isArray(e)||e.length!==s.length||!e.every(isFinite))throw 0;s.forEach((k,j)=>h[k]=Math.round(e[j]))}
+  const a=ix[0],b=ix.at(-1);for(let i=a+1;i<=b;i++)if(h[i]==null){let j=i;while(h[j]==null)j++;const u=h[i-1];for(let k=i;k<j;k++)h[k]=Math.round(u+(h[j]-u)*(k-i+1)/(j-i+1))}
+  const l=h.slice(a,b+1);return{el:{a:a/(n-1),b:b/(n-1),h:l},...climb(l)}}
+const profile=t=>{const h=t.el.h,lo=Math.min(...h),hi=Math.max(...h),r=Math.max(60,hi-lo),y=v=>(104-(v-lo)/r*92).toFixed(1);const P=dec(t.pl),D=cum(P),L=[];let last=-99;for(const x of tripRides(t.id)){const p=passOf(x.passId);if(!p?.lat)continue;const q=(passKm(P,D,p)[1]/D.at(-1)-t.el.a)/(t.el.b-t.el.a)*100;if(q<0||q>100||Math.abs(q-last)<16)continue;last=q;L.push([Math.min(90,Math.max(10,q)),short(p.name)])}
+  return`<div class="row" style="align-items:baseline"><b id="ho" style="font-size:17px;font-weight:600"></b><span class="soft sm">${t.up!=null?`${fmt(t.up)} m bergauf, ${fmt(t.down)} m bergab`:''}</span></div><div class="hp"${L.length?' style="margin-top:32px"':''}>${L.map(q=>`<span style="left:${q[0].toFixed(1)}%">${esc(q[1])}</span>`).join('')}<svg id="hs" viewBox="0 0 ${h.length-1} 110" preserveAspectRatio="none" role="img" aria-label="Höhenprofil, tiefster Punkt ${fmt(lo)} m, höchster ${fmt(hi)} m"><path d="M0 110${h.map((v,i)=>`L${i} ${y(v)}`).join('')}V110Z" fill="var(--acc)" fill-opacity=".22"/><path d="M${h.map((v,i)=>`${i} ${y(v)}`).join('L')}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><i id="hl"></i></div><input type="range" id="hz" min="0" max="${h.length-1}" value="${h.indexOf(hi)}" aria-label="Der Strecke entlangfahren">`};
+function tripOn(id){const t=R[id];if(!t?.pl)return;const P=dec(t.pl),D=cum(P);trackOn('tmap',[P],tripRides(id).map(r=>passOf(r.passId)).filter(p=>p?.lat));
+  const z=$('#hz'),mv=$('#tmap .mv');if(!z){mv?.remove();return}const h=t.el.h,go=()=>{const i=+z.value,q=t.el.a+(t.el.b-t.el.a)*i/(h.length-1),p=at(P,D,D.at(-1)*q);mv.setAttribute('cx',PX(p[1]));mv.setAttribute('cy',PY(p[0]));$('#hl').style.left=`calc(${i/(h.length-1)*100}% - 1px)`;$('#ho').textContent=`${fmt(h[i])} m bei km ${fmt(t.dist*q,0)}`};z.oninput=go;
+  const s=$('#hs'),mo=e=>{const b=s.getBoundingClientRect();z.value=Math.round(Math.min(1,Math.max(0,(e.clientX-b.left)/b.width))*(h.length-1));go()};s.onpointerdown=e=>{s.setPointerCapture?.(e.pointerId);mo(e)};s.onpointermove=e=>{if(e.buttons)mo(e)};go()}
+// ---------- Tour: Pässe in Reihenfolge, Übergabe an Motobit, Apple Karten oder Google Maps
+let solo=null;const tourOf=a=>a?(solo?.ids[0]===a?solo:solo={ids:[a]}):{ids:[],...R['cfg-tour'],ids:(R['cfg-tour']?.ids||[]).filter(passOf)};
+const tourSet=(a,o)=>{if(a)solo={...tourOf(a),...o};else put({...tourOf(),...o,id:'cfg-tour',kind:'cfg'})};
+let GEO={};try{GEO=JSON.parse(localStorage.getItem('passrider.geo')||'{}')||{}}catch{}
+const clean=n=>n.replace(/ \((I|F|A|SLO)\)$/,'').replace(/ [A-Z]{2}$/,'').trim();
+const tourEnds=t=>{const P=t.ids.map(passOf),f=P[0],l=P.at(-1);if(!f)return{};const pick=(p,o,start)=>{if(!p.to)return p.from;if(P.length===1)return start!==!!t.rev?p.from:p.to;const g=n=>{const c=GEO[p.id+'|'+clean(n)];return c?kmP(c,[o.lat,o.lon]):null},a=g(p.from),b=g(p.to);return a==null||b==null?(start?p.from:p.to):a>b?p.from:p.to};return{start:pick(f,P[1]||f,true),end:pick(l,P.at(-2)||l,false)}};
+async function geo(p,n){const k=p.id+'|'+clean(n);if(!n||!p.lat)return null;if(k in GEO)return GEO[k];if(!canWx())return null;const x=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(clean(n))}&count=30&language=de&format=json`,{signal:AbortSignal.timeout?.(8000),referrerPolicy:'no-referrer'});if(!x.ok)throw 0;
+  const l=((await x.json()).results||[]).filter(r=>isFinite(r.latitude)&&/^(PPL|ADM|PASS|RSRT)/.test(r.feature_code||'PPL')&&norm(r.name).startsWith(norm(clean(n)))).map(r=>[+r.latitude.toFixed(5),+r.longitude.toFixed(5)]).map(c=>[kmP(c,[p.lat,p.lon]),c]).sort((a,b)=>a[0]-b[0])[0];GEO[k]=l&&l[0]<40?l[1]:0;try{localStorage.setItem('passrider.geo',JSON.stringify(GEO))}catch{}return GEO[k]}
+let tourFile=null,tourRun=0;
+async function tourMake(a){const run=++tourRun,t=tourOf(a),P=t.ids.map(passOf).filter(p=>p.lat);tourFile=null;const say=(x,ok)=>{if(run!==tourRun)return;const e=$('#tway');if(e)e.textContent=x;const b=$('#tgo');if(b)b.disabled=!ok};if(!P.length)return;say('Route wird vorbereitet');
+  let net=true;for(const p of new Set([P[0],P.at(-1)]))for(const n of[p.from,p.to])if(n)try{await geo(p,n)}catch{net=false}if(run!==tourRun)return;
+  for(const k of['apple','google']){const q=$('#t-'+k);if(q)q.href=tourUrl(k,t)}const e=tourEnds(t),W=[],add=(n,c)=>c&&W.push([n,c[0],c[1]]),l=t.here&&loc();if(l)add('Start',[l.lat,l.lon]);else add(e.start,GEO[P[0].id+'|'+clean(e.start||'')]);for(const p of P)add(p.name,[p.lat,p.lon]);if(l&&t.back)add('Ziel',[l.lat,l.lon]);else if(!(P.length===1&&!P[0].to&&!l))add(e.end,GEO[P.at(-1).id+'|'+clean(e.end||'')]);
+  if(W.length<2){say(net&&canWx()?'Für diese Strecke fehlt ein Startort. Wähle «Ab Standort».':'Ohne Internet fehlen die Talorte. Wähle «Ab Standort» oder versuche es später.',false);return}
+  const fn='Passrider-'+P.slice(0,5).map(p=>short(p.name).replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/Ä/g,'Ae').replace(/Ö/g,'Oe').replace(/Ü/g,'Ue').normalize('NFD').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')).join('-')+'.gpx';
+  const x=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Passrider" xmlns="http://www.topografix.com/GPX/1/1">\n  <rte>\n    <name>${esc(andList(P.map(p=>p.name)))}</name>\n${W.map(w=>`    <rtept lat="${w[1]}" lon="${w[2]}"><name>${esc(w[0])}</name></rtept>`).join('\n')}\n  </rte>\n</gpx>\n`;
+  tourFile=new File([x],fn,{type:'application/gpx+xml'});const miss=!l&&!W.some(w=>w[0]===e.start);say(W.map(w=>w[0]).join(', ')+(miss?'. Ohne Talort am Anfang, den kennt die Ortssuche nicht':''),true)}
+const tourUrl=(app,t)=>{const E=encodeURIComponent,P=t.ids.map(passOf),e=tourEnds(t),C={I:'Italien',F:'Frankreich',A:'Österreich',SLO:'Slowenien'},g=(s,p)=>{const m=/ \((I|F|A|SLO)\)$/.exec(s);return m?s.slice(0,m.index)+', '+C[m[1]]:s+(p.land?', '+LAND[p.land]:'')},c=loc()&&`${loc().lat},${loc().lon}`,from=t.here?null:e.start&&g(e.start,P[0]),to=t.here&&t.back&&c?c:e.end?g(e.end,P.at(-1)):g(P.at(-1).name,P.at(-1)),via=P.map(p=>g(p.name,p));
+  return app==='apple'?`https://maps.apple.com/directions?${from?'source='+E(from)+'&':''}destination=${E(to)}${via.map(v=>'&waypoint='+E(v)).join('')}&mode=driving`:`https://www.google.com/maps/dir/?api=1${from?'&origin='+E(from):''}&destination=${E(to)}&waypoints=${E(via.join('|'))}&travelmode=driving`};
+const tourOn=a=>{const t=tourOf(a),P=t.ids.map(passOf).filter(p=>p.lat);if(!P.length)return;if(P.length>1)trackOn('tomap',[P.map(p=>[p.lat,p.lon])],P);tourMake(a)};
+// ---------- Fahrt als Bild
+function drawTrip(id){const c=$('#sc'),t=R[id];if(!c||!t)return;const g=c.getContext('2d'),W=1080,H=1350,font=(s,w)=>`${w} ${s}px -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif`,txt=(s,x,y,z,w,col,max)=>{g.font=font(z,w);while(max&&g.measureText(s).width>max&&z>24)g.font=font(z-=2,w);g.fillStyle=col;g.fillText(s,x,y);return g.measureText(s).width};
+  let k=g.createLinearGradient(0,0,0,H);k.addColorStop(0,'#0a1622');k.addColorStop(.6,'#2b435a');k.addColorStop(1,'#1c3345');g.fillStyle=k;g.fillRect(0,0,W,H);
+  const ridge=(p,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,H);p.forEach(q=>g.lineTo(...q));g.lineTo(W,H);g.fill()};ridge([[0,1010],[130,900],[210,945],[380,800],[500,930],[640,850],[790,960],[930,860],[1080,950]],'#263e52');ridge([[0,1120],[160,1010],[270,1060],[470,930],[620,1070],[760,1000],[900,1090],[1080,980]],'#1c3345');ridge([[0,1160],[300,1110],[620,1090],[860,1120],[1080,1160]],'#0c1a24');
+  txt(day(t.date),70,115,38,400,'#a9bdca');txt(t.name,70,190,66,600,'#e6eef3',940);const P=dec(t.pl),L=openPart(P),PA=tripRides(id).map(r=>passOf(r.passId)).filter(Boolean);
+  if(L.length){const B=boxT(L),bx=60,by=250,bw=960,bh=700,z=Math.min(bw/B[2],bh/B[3])*1.1,X=p=>bx+bw/2+(PX(p[1])-B[0]-B[2]/2)*z,Y=p=>by+bh/2+(PY(p[0])-B[1]-B[3]/2)*z;g.save();g.beginPath();g.roundRect?.(bx,by,bw,bh,40);if(!g.roundRect)g.rect(bx,by,bw,bh);g.clip();g.fillStyle='rgba(20,44,60,.72)';g.fillRect(bx,by,bw,bh);g.lineJoin=g.lineCap='round';
+    for(const l of ALLL)for(const q of POLY[l]){g.beginPath();q.split(' ').forEach((s,i)=>{const[a,b]=s.split(',').map(Number);g[i?'lineTo':'moveTo'](X([b,a]),Y([b,a]))});g.closePath();g.fillStyle='rgba(74,116,142,.35)';g.fill();g.strokeStyle='rgba(156,195,216,.45)';g.lineWidth=2;g.stroke()}
+    for(const q of L)for(const[w,col]of[[16,'#0f202b'],[8,'#8cc3de']]){g.beginPath();q.forEach((p,i)=>g[i?'lineTo':'moveTo'](X(p),Y(p)));g.lineWidth=w;g.strokeStyle=col;g.stroke()}
+    const used=[],lab=(s,x,y,z,w,col)=>{g.font=font(z,w);const m=g.measureText(s).width;x=Math.max(bx+14,Math.min(bx+bw-m-14,x));const b=[x-8,y-z,m+16,z*1.4];if(y<by+40||y>by+bh-16||used.some(u=>b[0]<u[0]+u[2]&&b[0]+b[2]>u[0]&&b[1]<u[1]+u[3]&&b[1]+b[3]>u[1]))return;used.push(b);g.lineWidth=8;g.strokeStyle='#142c3c';g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)};
+    for(const p of PA)if(p.lat&&!secret(P,[p.lat,p.lon])){const x=X([p.lat,p.lon]),y=Y([p.lat,p.lon]);g.beginPath();g.arc(x,y,13,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=5;g.strokeStyle='#d3a548';g.stroke();used.push([x-16,y-16,32,32]);lab(short(p.name),x+24,y-14,34,600,'#fff')}
+    for(const w of TOWN){const x=X([w.lat,w.lon]),y=Y([w.lat,w.lon]);if(x>bx+20&&x<bx+bw-20&&y>by&&y<by+bh)lab(w.name,x-40,y,26,400,'#a9bdca')}g.restore()}
+  const F3=[['Strecke',fmt(t.dist,1)+' km'],t.min&&['Unterwegs',dur(t.min)],PA.length?[PA.length===1?'Pass':'Pässe',andList(PA.map(p=>short(p.name)))]:t.up!=null&&['Bergauf',fmt(t.up)+' m']].filter(Boolean);F3.forEach((x,i)=>{txt(x[0],70,1130+i*64,32,400,'#a9bdca');txt(x[1],290,1130+i*64,39,600,'#e6eef3',i===2?480:720)});g.textAlign='right';txt('Passrider',1010,1290,40,600,'#8cc3de');g.textAlign='left';
+  cardFile=null;c.toBlob(b=>{cardFile=b&&new File([b],`passrider-fahrt-${t.date}.png`,{type:'image/png'})},'image/png')}
 // ---------- Vergleich: ein kurzer Code mit Name, Jahr und gefahrenen Pässen. Neue Pässe immer hinten an die Listen anhängen, sonst passen alte Codes nicht mehr
 const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),un64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt());
 const mineY=y=>BASE.filter(p=>ridesY(p.id,y).length).map(p=>p.id),ownY=y=>all('pass').filter(p=>ridesY(p.id,y).length).length;
@@ -990,7 +1086,7 @@ function drawCard(y){const c=$('#sc'),g=c.getContext('2d'),W=1080,H=1350,ids=min
   cardFile=null;c.toBlob(b=>{cardFile=b&&new File([b],`passrider-saison-${y}.png`,{type:'image/png'})},'image/png')}
 async function saveFile(f){try{if(window.claude){const d=await claude.use('downloads');if(!d)throw 0;await d.save({filename:f.name,data:f});return true}
   if(navigator.canShare?.({files:[f]})&&matchMedia('(pointer:coarse)').matches)await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3e4)}return true}catch(e){if(e?.name!=='AbortError'&&e?.code!=='declined')toast('Das Speichern hat hier nicht geklappt');return false}}
-async function phInfo(){try{const k=await PH.keys(),e=$('#phs');if(!e)return;const u=new Set(all('ride').flatMap(r=>r.ph||[])),n=k.filter(i=>u.has(i)).length;e.hidden=!n;const t=$('#phn');if(t)t.textContent=n===1?'1 Foto':n+' Fotos'}catch{}}
+async function phInfo(){try{const k=await PH.keys(),e=$('#phs');if(!e)return;const u=new Set(photoIds()),n=k.filter(i=>u.has(i)).length;e.hidden=!n;const t=$('#phn');if(t)t.textContent=n===1?'1 Foto':n+' Fotos'}catch{}}
 const S={
 years:()=>head('Saison wählen')+`<p class="soft">Jedes Jahr beginnt wieder bei null. Deine früheren Fahrten bleiben gespeichert.</p><div class="acts">${seasons().map(x=>`<button class="btn${x.y===yr()?'':' q'}" data-act="year" data-arg="${x.y}" style="justify-content:space-between"><span>${x.y}</span><span style="font-weight:400">${x.n} ${x.n===1?'Pass':'Pässe'}</span></button>`).join('')}</div>`,
 mates({arg}){const y=arg||yr(),b=board(y),m=Math.max(1,...b.map(x=>x.n)),Y=[...new Set([...seasons().map(x=>x.y),...all('friend').map(f=>f.year),y])].sort().reverse();return head('Vergleich '+y)+`${Y.length>1?`<select id="my" aria-label="Jahr">${opt(Y,y)}</select>`:''}<div style="margin-top:10px">${b.map((x,i)=>{const h=`<span class="row" style="flex-wrap:nowrap;margin-bottom:5px"><span style="font-weight:${x.me?700:500};font-size:17px;overflow:hidden;text-overflow:ellipsis">${i+1}. ${esc(x.name)}</span><span class="soft">${x.n}</span></span><span class="bar" style="display:block;background:var(--line)"><i style="width:${x.n/m*100}%;${x.me?'':'background:var(--m)'}"></i></span>`;return x.me?`<div class="cmp">${h}</div>`:`<button class="cmp" data-sheet="mate" data-arg="${esc(x.f.id)}" aria-label="${esc(x.name)}, ${x.n} Pässe, vergleichen">${h}</button>`}).join('')}</div>${b.length>1?'<p class="soft sm">Tippe auf einen Namen, dann siehst du, wer wo war.</p>':'<p class="soft sm">Noch ist niemand dabei. Schickt euch gegenseitig eure Codes.</p>'}
@@ -999,20 +1095,41 @@ mates({arg}){const y=arg||yr(),b=board(y),m=Math.max(1,...b.map(x=>x.n)),Y=[...n
 mate({arg}){const f=R[arg];if(!f||f.del)return head('Nicht mehr da');const q=split(f),N=esc(f.name),col=p=>q.both.includes(p)?['var(--l)','var(--l)']:q.me.includes(p)?['var(--acc)','var(--acc)']:['var(--m)','var(--m)'],pts=[...q.both,...q.me,...q.he],li=(t,c,l)=>`<details class="rg"><summary style="min-height:44px;line-height:44px;cursor:pointer"><i class="dot" style="background:var(--${c})"></i>${t}: ${l.length}</summary><p class="soft">${l.map(p=>esc(p.name)).join(', ')||'Keine'}</p></details>`;
   return head(`Du und ${N}`)+`<p class="soft">Saison ${esc(f.year)}, Stand vom ${day(f.at)}</p><div class="map" id="fmap" style="margin-top:12px">${mapSvg(pts,{lands:mateLands(q),col})}${RST}</div><p class="soft sm" id="finfo" style="margin:8px 0">Tippe auf einen Punkt.</p>${li('Ihr beide','l',q.both)}${li('Nur du','acc',q.me)}${li('Nur '+N,'m',q.he)}${f.own?`<p class="soft sm">Dazu ${f.own} eigene Pässe von ${N}.</p>`:''}<div class="acts"><button class="btn q" data-sheet="mates" data-arg="${esc(f.year)}">Zurück zum Vergleich</button><button class="btn bad" data-act="del" data-arg="${esc(f.id)}">Löschen</button></div>`},
 card:({arg})=>head('Saison '+esc(arg||yr()))+`<canvas id="sc" width="1080" height="1350" role="img" aria-label="Bild deiner Saison" style="display:block;width:100%;border-radius:20px"></canvas><div class="acts"><button class="btn" data-act="sendCard">Bild teilen</button></div>`,
-add:()=>head('Neuer Eintrag')+`<div class="acts">${[['ride','Pass abhaken'],['fuel','Tanken'],['service','Service'],['note','Notiz']].map(([k,t],i)=>`<button class="btn${i?' q':''}" data-sheet="${k}">${t}</button>`).join('')}</div>`,
+gpx:()=>head('Fahrt einlesen')+`<p>Passrider liest eine Fahrt ein, die du mit Motobit aufgezeichnet hast, und erkennt die Pässe darauf.</p><ol class="how"><li>Öffne in Motobit die Ausfahrt und tippe in der Zusammenfassung auf den GPX-Export.</li><li>Sichere die Datei in «Dateien».</li><li>Wähle sie hier aus.</li></ol><div class="acts"><label class="btn" style="cursor:pointer;position:relative">GPX-Datei wählen<input type="file" id="gpxf" style="position:absolute;opacity:0;width:1px;min-height:1px"></label></div><p class="soft sm" style="margin-top:12px">Der Export gehört zu Motobit PREMIUM. Dateien aus anderen Apps gehen auch, wenn sie eine aufgezeichnete Strecke enthalten.</p>`,
+trip({id}){const t=R[id];if(!t||t.del)return head('Nicht mehr da');const rs=tripRides(id),b=R[t.bikeId],P=rs.map(x=>passOf(x.passId)).filter(p=>p?.lat);return head(esc(t.name))+`<p class="soft" style="margin-bottom:12px">${day(t.date)}${t.t0?', '+zeit(t):''}</p>${trackMap('tmap',[dec(t.pl)],P,{mv:1})}
+  ${t.el?`<div style="height:14px"></div>${profile(t)}<p class="soft sm">${t.elo?'Geländehöhe von Open-Meteo, in Tunnels zeigt sie den Berg. Der erste und letzte Kilometer fehlen.':'Höhen aus deiner Datei.'}</p>`:''}
+  <div class="facts"><div><span class="soft sm">Strecke</span><b>${fmt(t.dist,1)} km</b></div>${t.min?`<div><span class="soft sm">Unterwegs</span><b>${dur(t.min)}</b></div>`:''}${t.pause?`<div><span class="soft sm">Davon Pause</span><b>${dur(t.pause)}</b></div>`:''}${b&&!b.del?`<div><span class="soft sm">Motorrad</span><b>${esc(bn(b))}</b></div>`:''}${t.km?`<div><span class="soft sm">Kilometerstand</span><b>${fmt(t.km)} km</b></div>`:''}</div>
+  ${t.el?'':canWx()?`<div class="acts"><button class="btn q" data-act="heights" data-arg="${esc(id)}">Höhenprofil holen</button></div><p class="soft sm" style="margin-top:8px">Dafür gehen 200 Punkte der Strecke an Open-Meteo, ohne den ersten und letzten Kilometer.</p>`:''}
+  <h3>${rs.length?'Pässe auf dieser Fahrt':'Kein Pass auf dieser Fahrt'}</h3>${rs.map(x=>`<button class="card item" data-sheet="ride" data-id="${esc(x.id)}"><div><b>${esc(passOf(x.passId)?.name||'Pass')}</b><br>${starTxt(x.stars)}</div></button>${strip(x)}`).join('')}<button class="btn q" style="width:100%" data-sheet="ride" data-trip="${esc(id)}">Pass dazu abhaken</button>
+  ${t.note?`<h3>Notiz</h3><p style="white-space:pre-line;overflow-wrap:anywhere">${esc(t.note)}</p>`:''}${t.ph?.length?`<h3>Fotos</h3>${strip(t)}`:''}
+  <div class="acts">${linkA(t)}<button class="btn" data-sheet="tcard" data-arg="${esc(id)}">Als Bild teilen</button><button class="btn q" data-sheet="tripform" data-id="${esc(id)}">Angaben ändern</button></div>`},
+tripform({id}){const e=R[id]||draft;if(!e)return S.gpx();const b=e.bikeId?R[e.bikeId]:mainBike(),H=id?[]:e.hits;return head(id?'Fahrt ändern':'Angaben prüfen')+(id?'':trackMap('nmap',[dec(e.pl)],H.map(h=>passOf(h.id))))+`<form><p class="soft" style="margin-top:12px">${day(e.date)}${e.t0?', '+zeit(e):''}<br>${fmt(e.dist,1)} km${e.min?', '+dur(e.min):''}${e.pause?`, davon ${dur(e.pause)} Pause`:''}</p>
+  ${id?'':`<h3>${H.length?(H.length===1?'Ein Pass erkannt':H.length+' Pässe erkannt'):'Kein Pass erkannt'}</h3>${H.length?`<p class="soft sm" style="margin-bottom:8px">Nimm den Haken weg, wenn einer nicht stimmt.</p>${H.map((h,i)=>{const p=passOf(h.id),o=rides(h.id).find(r=>r.date===e.date&&!tripOf(r)),st=o?.stars||info(p).stars;return`<div class="pk"><label class="chk"><input type="checkbox" name="p${i}" id="f-p${i}"${h.ro?'':' checked'}>${esc(p.name)}</label>${h.ro?'<p class="soft sm">Unsicher, weil die Lage dieses Passes nur ungefähr hinterlegt ist.</p>':''}<div class="stars" role="group" aria-label="Sterne für ${esc(p.name)}">${[1,2,3,4,5].map(n=>`<input type="radio" name="st${i}" id="p${i}s${n}" value="${n}"${st===n?' checked':''}><label for="p${i}s${n}" aria-label="${n} Sterne">★</label>`).join('')}</div></div>`}).join('')}`:'<p class="soft">Die Fahrt kommt ins Tagebuch, zählt aber nicht als Pass.</p>'}`}
+  ${F('Name',I('name',e.name,'maxlength="60" required'))}${bikeSel(id?e:{})}${F('Kilometerstand danach',I('km',id?e.km??'':kmSug(e,b),N))}${id?'':'<p class="soft sm" style="margin-top:6px">Ein Vorschlag aus deinem letzten Stand plus dieser Strecke. Fehlt er, war kein passender Stand da.</p>'}${linkF(e)}<h3 style="margin-bottom:2px">Fotos</h3><p class="soft sm">Bis zu fünf. Sie bleiben auf diesem Gerät.</p><div class="pics" id="pics"></div>${noteF(e)}${acts(id?e:{})}</form>`},
+tcard:({arg})=>head('Fahrt als Bild')+`<canvas id="sc" width="1080" height="1350" role="img" aria-label="Bild deiner Fahrt" style="display:block;width:100%;border-radius:20px"></canvas><p class="soft sm" style="margin-top:10px">Alles im Umkreis von einem Kilometer um Start und Ziel fehlt auf dem Bild.</p><div class="acts"><button class="btn" data-act="sendCard">Bild teilen</button><button class="btn q" data-sheet="trip" data-id="${esc(arg)}">Zurück zur Fahrt</button></div>`,
+smap({arg}){const y=arg||yr(),T=all('trip').filter(t=>t.date.startsWith(y));if(!T.length)return head('Noch keine Strecken');const P=[...new Set(T.flatMap(t=>tripRides(t.id)).map(r=>r.passId))].map(passOf).filter(p=>p?.lat);return head('Strecken '+esc(y))+`<p class="soft" style="margin-bottom:12px">${T.length===1?'1 Fahrt':T.length+' Fahrten'}, ${fmt(T.reduce((a,t)=>a+t.dist,0))} km</p>${trackMap('smap',T.map(t=>dec(t.pl)),P)}<h3>Fahrten</h3>${T.sort(byDate).map(t=>`<button class="card item" data-sheet="trip" data-id="${esc(t.id)}"><div><span class="soft sm">${day(t.date)}</span><b style="display:block">${esc(t.name)}</b><span class="soft sm">${fmt(t.dist,1)} km</span></div>${thumb(t)}</button>`).join('')}`},
+tour({arg}){const t=tourOf(arg),P=t.ids.map(passOf),A=arg?`data-arg="${esc(arg)}"`:'',seen=cfg().moto;const add=arg?'':F('Pass hinzufügen',`<select id="tadd">${opt(mine().filter(p=>p.lat&&!t.ids.includes(p.id)).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>[p.id,p.name]),'','Pass wählen')}</select>`);
+  const ic=d=>`<svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+  return head(arg?esc(P[0].name)+' fahren':'Tour planen')+(arg?'':P.length?`${P.length>1?trackMap('tomap',[P.map(p=>[p.lat,p.lon])],P,{c:'d'}):''}<div style="margin-top:12px">${P.map((p,i)=>`<div class="tp"><div><b>${i+1}. ${esc(p.name)}</b><br><span class="soft sm">${fmt(p.h)} m${shutNow(p)?', jetzt meistens gesperrt':maybe(p)?', im Winter prüfen':''}</span></div>${[[i>0,-1,'früher','M6 15l6-6 6 6'],[i<P.length-1,1,'später','M6 9l6 6 6-6']].map(q=>`<button class="round" data-act="tmove" data-arg="${esc(p.id)}" data-by="${q[1]}" aria-label="${esc(p.name)} ${q[2]}"${q[0]?'':' style="visibility:hidden"'}>${ic(q[3])}</button>`).join('')}<button class="round" data-act="tdel" data-arg="${esc(p.id)}" aria-label="${esc(p.name)} entfernen">${ic('M6 6l12 12M18 6L6 18')}</button></div>`).join('')}</div>`:'<p class="soft">Stell dir eine Tour aus mehreren Pässen zusammen. Passrider macht daraus eine Route für Motobit.</p>')+add+(P.length?`
+  <h3>Start</h3><div class="seg" style="background:var(--line);--n:2;--i:${t.here?1:0}"><i class="drop"></i><button data-act="there" data-by="" ${A} aria-pressed="${!t.here}">${arg?'Am Passbeginn':'Beim ersten Pass'}</button><button data-act="there" data-by="1" ${A} aria-pressed="${!!t.here}">${loc()?'Ab '+esc(loc().name.replace(/^bei /,'')):'Ab Standort'}</button></div>
+  ${t.here?`<label class="chk"><input type="checkbox" id="tback"${t.back?' checked':''}>Am Schluss zurück zum Start</label>`:P.length===1&&P[0].to?`<label class="chk"><input type="checkbox" id="trev"${t.rev?' checked':''}>In die andere Richtung, ab ${esc(P[0].to)}</label>`:''}${P.length>1?'<button class="btn q" style="margin-top:12px;width:100%" data-act="tflip">Reihenfolge umkehren</button>':''}
+  <h3>Mit Motobit fahren</h3><p class="soft sm" id="tway" aria-live="polite">Route wird vorbereitet</p><div class="acts" style="margin-top:12px"><button class="btn" id="tgo" data-act="tgo" disabled>Route für Motobit sichern</button></div>
+  <details class="rg" style="margin:6px 0 0"${seen?'':' open'}><summary class="soft sm" style="min-height:44px;line-height:44px;cursor:pointer">So kommt sie in Motobit</summary><ol class="how" style="margin-top:0"><li>Sichere die Datei in «Dateien».</li><li>Öffne in Motobit den Routenplaner und tippe in der Wegpunktliste auf «GPX importieren».</li><li>Wähle die Datei, prüfe die Strecke und fahr los. Motobit zeichnet beim Navigieren auf.</li></ol><p class="soft sm" style="margin-top:8px">Der Import gehört zu Motobit PREMIUM, braucht Internet und ersetzt, was gerade im Routenplaner steht.</p></details>
+  <h3>Oder mit einer anderen Karte</h3><div class="two"><a class="btn q" id="t-apple" href="${esc(tourUrl('apple',t))}" target="_blank" rel="noopener">Apple Karten</a><a class="btn q" id="t-google" href="${esc(tourUrl('google',t))}" target="_blank" rel="noopener">Google Maps</a></div>${arg?'':'<div class="acts"><button class="btn bad" data-act="tclear">Tour leeren</button></div>'}`:'')},
+add:()=>head('Neuer Eintrag')+`<div class="acts">${[['ride','Pass abhaken'],['gpx','Fahrt einlesen'],['tour','Tour planen'],['fuel','Tanken'],['service','Service'],['note','Notiz']].map(([k,t],i)=>`<button class="btn${i?' q':''}" data-sheet="${k}">${t}</button>`).join('')}</div>`,
 pass({arg}){const p=passOf(arg);if(!p)return head('Pass nicht gefunden');const x=info(p),rs=rides(p.id),near=p.lat?passes().filter(q=>q.id!==p.id&&q.lat).map(q=>[Math.hypot((q.lat-p.lat)*111,(q.lon-p.lon)*76),q]).sort((a,b)=>a[0]-b[0]).slice(0,3):[];
   return head(esc(p.name))+`<p class="soft">${esc(p.from)}${p.to?' nach '+esc(p.to):''}</p><div style="margin:14px 0">${mt(p,stage(x))}</div>${p.txt?`<p>${esc(p.txt)}</p>`:''}
   ${p.note?`<p class="warn">${esc(p.note)}</p>`:''}${maybe(p)?`<p class="warn">Im Winter kann der Pass gesperrt sein. Prüfe den Zustand vor der Fahrt.</p>`:''}${shutNow(p)?`<p class="warn">Um diese Jahreszeit ist der Pass meistens gesperrt.</p>`:''}
   <div class="facts"><div><span class="soft sm">Höhe</span><b>${fmt(p.h)} m</b></div>${loc()&&p.lat?`<div><span class="soft sm">Entfernung, Luftlinie</span><b>${away(p)}</b></div>`:''}<div><span class="soft sm">${p.land==='CH'?'Kanton':p.own?'Kanton oder Land':'Region'}</span><b>${esc((p.land==='CH'||p.own?p.kt:p.reg)||'–')}${p.land&&p.land!=='CH'?', '+LAND[p.land]:''}</b></div>${p.own?'':`<div><span class="soft sm">Grösste Steigung</span><b>${p.grad?p.grad+' %':'keine Angabe'}</b></div><div><span class="soft sm">Übliche Wintersperre</span><b>${p.shut?MON[p.shut[0]-1]+' bis '+MON[p.shut[1]-1]:p.unk?'keine Angabe':'keine'}</b></div>`}</div>
   ${p.maut?'<p class="warn">Mautstrasse. Die aktuellen Preise findest du beim Betreiber.</p>':''}<a class="sm" href="${p.land==='CH'||p.own?'https://www.tcs.ch/de/tools/verkehrsinfo-verkehrslage/paesse-in-der-schweiz.php':'https://www.alpenpaesse.de/verkehrsinfo'}" target="_blank" rel="noopener">Ist der Pass offen? ${p.land==='CH'||p.own?'Aktueller Stand beim TCS':'Verkehrsinfo auf alpenpaesse.de'}</a>
   ${canWx()&&p.lat?`<h3>Wetter auf der Passhöhe</h3>${wxSlot(p,p.h,'full')}`:''}<h3>${dif(x.d)}</h3><div class="lv">${DIM.map((t,i)=>`<span>${t}</span><div class="bar"><i style="width:${x.d[i]*20}%"></i></div>`).join('')}</div><p class="soft sm" style="margin-top:8px">${x.r?'Nach deiner letzten Bewertung.':p.own?'Startwert, bis du ihn bewertest.':'Unsere Starteinstufung. Sobald du bewertest, gilt deine.'}</p>
-  <h3>Route</h3><div class="two" style="gap:10px"><select id="way" aria-label="Strecke" style="grid-column:1/-1">${opt([['start','Bis zum Passbeginn'],...(p.to?[['full',p.id==='sanetsch'?'Bis zum Stausee':'Ganzer Pass'],...(p.id==='sanetsch'?[]:[['rev','Ganzer Pass, umgekehrt']])]:[])],'start')}</select><label class="chk" style="margin:0;grid-column:1/-1"><input type="checkbox" id="hw">Autobahn meiden</label><a class="btn" id="ap" target="_blank" rel="noopener">Apple Karten</a><a class="btn q" id="go" target="_blank" rel="noopener">Google Maps</a></div><p class="soft sm" id="hwn" style="margin-top:8px" hidden>Bei Google Maps stellst du «Autobahnen vermeiden» in der App selbst ein.</p>
+  <h3>Route</h3>${p.lat?`<div class="acts" style="margin:0 0 16px"><button class="btn" data-sheet="tour" data-arg="${esc(p.id)}">Mit Motobit fahren</button><button class="btn q" data-act="tadd" data-arg="${esc(p.id)}">${tourOf().ids.includes(p.id)?'In deiner Tour, ansehen':'Zur Tour hinzufügen'}</button></div>`:''}<div class="two" style="gap:10px"><select id="way" aria-label="Strecke" style="grid-column:1/-1">${opt([['start','Bis zum Passbeginn'],...(p.to?[['full',p.id==='sanetsch'?'Bis zum Stausee':'Ganzer Pass'],...(p.id==='sanetsch'?[]:[['rev','Ganzer Pass, umgekehrt']])]:[])],'start')}</select><label class="chk" style="margin:0;grid-column:1/-1"><input type="checkbox" id="hw">Autobahn meiden</label><a class="btn q" id="ap" target="_blank" rel="noopener">Apple Karten</a><a class="btn q" id="go" target="_blank" rel="noopener">Google Maps</a></div><p class="soft sm" id="hwn" style="margin-top:8px" hidden>Bei Google Maps stellst du «Autobahnen vermeiden» in der App selbst ein.</p>
   <div class="acts"><button class="btn" data-sheet="ride" data-arg="${esc(p.id)}">${x.done?'Nochmals abhaken':'Pass abhaken'}</button>${p.own?`<button class="btn q" data-sheet="ownpass" data-id="${esc(p.id)}">Angaben ändern</button>`:''}</div>
   ${rs.length?`<h3>Deine Fahrten</h3>${rs.map(r=>`<button class="card item" data-sheet="ride" data-id="${esc(r.id)}"><div>${day(r.date)}<br>${starTxt(r.stars)}</div></button>${strip(r)}`).join('')}`:''}
   ${near.length?`<h3>In der Nähe</h3>${near.map(([k,q])=>`<button class="card item" data-sheet="pass" data-arg="${esc(q.id)}"><div><b>${esc(q.name)}</b><br><span class="soft sm">etwa ${Math.round(k)} km Luftlinie</span></div></button>`).join('')}`:''}`},
-ride({id,arg}){const e=R[id]||{passId:arg},p=passOf(e.passId),d=e.diff||(p?info(p).d:[3,3,3,3]);return head(id?'Fahrt ändern':'Pass abhaken')+`<form>${F('Pass',`<select name="passId" id="f-passId" required>${opt([...new Set([...mine(),...(p?[p]:[])])].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>[p.id,p.name]),e.passId,'Pass wählen')}</select>`)}
+ride({id,arg,trip}){const T0=R[trip],e=R[id]||{passId:arg,...(T0?{date:T0.date,bikeId:T0.bikeId}:{})},p=passOf(e.passId),d=e.diff||(p?info(p).d:[3,3,3,3]);return head(id?'Fahrt ändern':'Pass abhaken')+`<form>${F('Pass',`<select name="passId" id="f-passId" required>${opt([...new Set([...mine(),...(p?[p]:[])])].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>[p.id,p.name]),e.passId,'Pass wählen')}</select>`)}
   <fieldset><legend>Deine Sterne (bestimmen den Rang)</legend><div class="stars">${[1,2,3,4,5].map(n=>`<input type="radio" name="stars" id="s${n}" value="${n}"${e.stars===n?' checked':''} required><label for="s${n}" aria-label="${n} Sterne">★</label>`).join('')}</div></fieldset>
-  ${basics(e)}${bikeSel(e)}<h3>Wie anspruchsvoll war er?</h3>${DIM.map((t,i)=>F(t,`<input type="range" min="1" max="5" step="1" name="d${i}" id="f-d${i}" value="${d[i]}">`)).join('')}<p class="soft sm">Links wenig, rechts viel. Das passt nur die Schwierigkeit an, nicht den Rang.</p><h3 style="margin-bottom:2px">Fotos</h3><p class="soft sm">Bis zu fünf. Sie bleiben auf diesem Gerät.</p><div class="pics" id="pics"></div>${noteF(e)}${acts(e)}</form>`},
+  ${basics(e)}${bikeSel(e)}<h3>Wie anspruchsvoll war er?</h3>${DIM.map((t,i)=>F(t,`<input type="range" min="1" max="5" step="1" name="d${i}" id="f-d${i}" value="${d[i]}">`)).join('')}<p class="soft sm">Links wenig, rechts viel. Das passt nur die Schwierigkeit an, nicht den Rang.</p><h3 style="margin-bottom:2px">Fotos</h3><p class="soft sm">Bis zu fünf. Sie bleiben auf diesem Gerät.</p><div class="pics" id="pics"></div>${T0||tripOf(e)?'':linkF(e)}${noteF(e)}${acts(e)}</form>${tripOf(e)?`<div class="acts"><button class="btn q" data-sheet="trip" data-id="${esc(e.trip)}">Zur ganzen Fahrt</button></div>`:''}`},
 fuel({id}){const e=R[id]||{};return head(id?'Tankstopp ändern':'Tanken')+`<form>${basics(e)}<div class="two">${F('Liter',I('l',e.l??'',N+' required'))}${F('Betrag in Franken',I('chf',e.chf??'',N))}</div><label class="chk"><input type="checkbox" name="full" id="f-full"${e.full===false?'':' checked'}>Vollgetankt</label><p class="soft sm">Der Verbrauch wird von Volltank zu Volltank berechnet, dafür braucht es den Kilometerstand.</p>${bikeSel(e)}${noteF(e)}${acts(e)}</form>`},
 service({id}){const e=R[id]||{};return head(id?'Service ändern':'Service')+`<form>${F('Was wurde gemacht?',`<select name="what" id="f-what">${opt(SVC,e.what)}</select>`)}${basics(e)}<div class="two">${F('Wieder nach km',I('nextKm',e.nextKm??'',N))}${F('Wieder nach Monaten',I('nextMo',e.nextMo??'',N))}</div><p class="soft sm" style="margin-top:6px">Die richtigen Intervalle stehen in deinem Serviceheft.</p>${F('Kosten in Franken',I('chf',e.chf??'',N))}${bikeSel(e)}${noteF(e)}${acts(e)}</form>`},
 note({id}){const e=R[id]||{};return head(id?'Notiz ändern':'Notiz')+`<form>${F('Titel',I('title',e.title,'maxlength="80" required'))}${basics(e)}${bikeSel(e)}${noteF(e)}${acts(e)}</form>`},
@@ -1046,7 +1163,7 @@ const towns=q=>{const w=norm(q).trim();$('#lhits').innerHTML=w?TOWN.map((t,i)=>[
 let synced=!window.claude;setTimeout(()=>synced=true,7000);
 const welcome=setInterval(()=>{const p=$('#splash');if(!synced||p&&getComputedStyle(p).display!=='none'||dlg.open)return;clearInterval(welcome);if(cfg().name==null)sheet('hello')},300);
 const dlg=$('#dlg');let cur=null,photo=null;
-function sheet(n,a={}){cur={n,a};photo=null;for(const x of pics)if(x.url)URL.revokeObjectURL(x.url);pics=n==='ride'?(R[a.id]?.ph||[]).map(id=>({id})):[];$('#body').innerHTML=S[n](a);if(!dlg.open)dlg.showModal();dlg.scrollTop=0;if(n==='pass')links();picsDraw();hydrate($('#body'));wxAll();if(n==='mate')mateMap(a.arg);if(n==='card')drawCard(a.arg||yr());if(n==='settings')phInfo();if(n==='ownpass')placeMap(a.id);if(n==='loc')mapView($('#lmap'),[],{pick:null,place:(x,y)=>keepLoc(49-y/100,x/69.5+3)})}
+function sheet(n,a={}){cur={n,a};photo=null;for(const x of pics)if(x.url)URL.revokeObjectURL(x.url);pics=n==='ride'||n==='tripform'?(R[a.id]?.ph||[]).map(id=>({id})):[];$('#body').innerHTML=S[n](a);if(!dlg.open)dlg.showModal();dlg.scrollTop=0;if(n==='pass')links();picsDraw();hydrate($('#body'));wxAll();if(n==='mate')mateMap(a.arg);if(n==='trip')tripOn(a.id);if(n==='tripform'&&!a.id&&draft)trackOn('nmap',[dec(draft.pl)],draft.hits.map(h=>passOf(h.id)));if(n==='tour')tourOn(a.arg);if(n==='tcard')drawTrip(a.arg);if(n==='smap'){const T=all('trip').filter(t=>t.date.startsWith(a.arg||yr()));if(T.length)trackOn('smap',T.map(t=>dec(t.pl)),[...new Set(T.flatMap(t=>tripRides(t.id)).map(r=>r.passId))].map(passOf).filter(p=>p?.lat))}if(n==='card')drawCard(a.arg||yr());if(n==='settings')phInfo();if(n==='ownpass')placeMap(a.id);if(n==='loc')mapView($('#lmap'),[],{pick:null,place:(x,y)=>keepLoc(49-y/100,x/69.5+3)})}
 function placeMap(id){const e=R[id];const mark=(x,y,svg)=>{let c=$('.mk',svg);if(!c){c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('class','mk');c.setAttribute('fill','var(--m)');c.setAttribute('stroke','#fff');c.setAttribute('vector-effect','non-scaling-stroke');svg.append(c)}c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',svg.viewBox.baseVal.width/42)};
   mapView($('#pmap'),[],{pick:null,place:(x,y,svg)=>{$('#f-lon').value=(x/69.5+3).toFixed(4);$('#f-lat').value=(49-y/100).toFixed(4);mark(x,y,svg);snap()}});if(e?.lat)mark(PX(e.lon),PY(e.lat),$('#pmap svg'))}
 const links=()=>{const p=passOf(cur.a.arg),w=$('#way')?.value,h=$('#hw')?.checked;if(!p||!w)return;$('#ap').href=maps(p,'apple',w,h);$('#go').href=maps(p,'google',w,h);$('#hwn').hidden=!h};
@@ -1054,7 +1171,16 @@ const links=()=>{const p=passOf(cur.a.arg),w=$('#way')?.value,h=$('#hw')?.checke
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g,'');
 const hits=q=>{const w=norm(q).split(' ').filter(Boolean),l=w.length?BIKES.map((b,i)=>[b,i,norm(b.name).replace(/ /g,'')]).filter(x=>w.every(t=>x[2].includes(t))).slice(0,7):[];$('#hits').innerHTML=l.map(([b,i])=>`<button type="button" class="card item" style="margin:8px 0 0;padding:10px 14px" data-act="pickBike" data-arg="${i}"><div><b>${esc(b.name)}</b><br><span class="soft sm">${fmt(b.ccm)} cm³, ${b.ps} PS, ${b.kg} kg${b.dry?' trocken':''}</span></div></button>`).join('')};
 // ---------- Aktionen
+const reTour=a=>{const y=dlg.scrollTop;sheet('tour',{arg:a});dlg.scrollTop=y};
 const ACT={
+async heights(id,b){b.disabled=true;b.textContent='Höhen werden geholt';try{const h=await getHeights(R[id]);put({...R[id],...h,elo:true});if(cur?.n==='trip'&&cur.a.id===id){const y=dlg.scrollTop;sheet('trip',{id});dlg.scrollTop=y}}catch(e){b.disabled=false;b.textContent='Höhenprofil holen';toast(e==='kurz'?'Diese Fahrt ist dafür zu kurz':'Die Höhen sind gerade nicht erreichbar')}},
+tadd(id){const t=tourOf();if(!t.ids.includes(id)){if(t.ids.length>7){toast('Mehr als acht Pässe gehen nicht');return}tourSet(null,{ids:[...t.ids,id]});toast(passOf(id).name+' ist in deiner Tour')}sheet('tour')},
+tdel(id){tourSet(null,{ids:tourOf().ids.filter(x=>x!==id)});reTour()},
+tmove(id,b){const l=[...tourOf().ids],i=l.indexOf(id),j=i+ +b.dataset.by;[l[i],l[j]]=[l[j],l[i]];tourSet(null,{ids:l});reTour()},
+tflip(){tourSet(null,{ids:[...tourOf().ids].reverse()});reTour()},
+tclear(_,b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich leeren?';return}tourSet(null,{ids:[],here:false,back:false});sheet('tour')},
+there(a,b){const on=!!b.dataset.by;if(on&&!loc()){if(canGps()){toast('Ich suche deinen Standort');navigator.geolocation.getCurrentPosition(p=>{setLoc(p.coords.latitude,p.coords.longitude,'',true);tourSet(a,{here:true});if(cur?.n==='tour')reTour(a)},()=>toast('Kein Standort. Wähle auf dem Startbildschirm unter «Standort» einen Ort.'),{enableHighAccuracy:true,timeout:12000})}else toast('Wähle zuerst auf dem Startbildschirm unter «Standort» einen Ort');return}tourSet(a,{here:on});reTour(a)},
+async tgo(){if(!tourFile){toast('Die Route ist gleich bereit');return}if(await saveFile(tourFile)){if(!cfg().moto)put({...cfg(),moto:true});toast('Jetzt in Motobit importieren')}},
 turn(){const s=C.src,c=document.createElement('canvas');c.width=s.height;c.height=s.width;const g=c.getContext('2d');g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(s,0,0);cSet(c)},
 cropNo(){$('#f-photo').value='';crop.close()},
 cropOk(){for(const q of[.8,.65,.5,.35]){photo=cv.toDataURL('image/jpeg',q);if(photo.length<170000)break}const p=$('#pv');p.src=photo;p.hidden=false;const n=$('#f-nophoto');if(n)n.checked=false;crop.close();toast('Foto passt. Vergiss das Speichern nicht.')},
@@ -1069,10 +1195,10 @@ async sendCode(y){if(!cfg().name){toast('Gib zuerst deinen Namen ein');$('#f-sna
 addCode(){const c=readCode($('#fcode').value);if(!c){toast('Darin ist kein gültiger Code');return}if(c.name===cfg().name&&c.bits===code(c.year).split('.')[3]){toast('Das ist dein eigener Code');return}put({id:'friend-'+hash(c.name.toLowerCase()).toString(36)+'-'+c.year,kind:'friend',...c,at:today()});sheet('mates',{arg:c.year});toast(c.name+' ist dabei')},
 async sendCard(){if(cardFile)await saveFile(cardFile);else toast('Das Bild ist gleich bereit')},
 async exportAll(_,b){if(b.file){if(await saveFile(b.file)){put({...cfg(),saved:today()});toast('Sicherung mit Fotos erstellt')}return}
-  b.disabled=true;b.textContent='Fotos werden eingepackt';try{const enc=a=>new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(new Blob([a]))}),parts=[JSON.stringify({app:'passrider',v:2,at:today(),r:Object.values(R).filter(r=>!r.del)}).slice(0,-1)+',"f":['];let first=true;for(const id of new Set(all('ride').flatMap(r=>r.ph||[]))){const x=await PH.get(id);if(!x)continue;parts.push(new Blob([(first?'':',')+JSON.stringify({i:id,a:await enc(x.full),t:await enc(x.thumb)})]));first=false}parts.push(']}');b.file=new File(parts,`passrider-sicherung-mit-fotos-${today()}.json`,{type:'application/json'});b.textContent=`Bereit, jetzt speichern (${fmt(b.file.size/1e6,1)} MB)`}catch{b.textContent='Sicherung mit Fotos';toast('Die Fotos liessen sich nicht einpacken')}b.disabled=false},
+  b.disabled=true;b.textContent='Fotos werden eingepackt';try{const enc=a=>new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(new Blob([a]))}),parts=[JSON.stringify({app:'passrider',v:2,at:today(),r:Object.values(R).filter(r=>!r.del)}).slice(0,-1)+',"f":['];let first=true;for(const id of new Set(photoIds())){const x=await PH.get(id);if(!x)continue;parts.push(new Blob([(first?'':',')+JSON.stringify({i:id,a:await enc(x.full),t:await enc(x.thumb)})]));first=false}parts.push(']}');b.file=new File(parts,`passrider-sicherung-mit-fotos-${today()}.json`,{type:'application/json'});b.textContent=`Bereit, jetzt speichern (${fmt(b.file.size/1e6,1)} MB)`}catch{b.textContent='Sicherung mit Fotos';toast('Die Fotos liessen sich nicht einpacken')}b.disabled=false},
 noname(){put({...cfg(),name:''});dlg.close()},noloc(){delete LOC.cur;saveLoc();ui.sort='h';dlg.close();render()},view(a){const o=ui.view;ui.view=a;render();drip($('#vs'),o==='map'?1:0,a==='map'?1:0);if(a==='map')$('.tools').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},land(k){let l=lands();l=l.includes(k)?l.filter(x=>x!==k):[...l,k];if(!l.length){toast('Mindestens ein Land bleibt ausgewählt');return}ui.reg='';ui.pick=null;ui.vb=null;ui.fresh=k;put({...cfg(),lands:Object.keys(LAND).filter(x=>l.includes(x))});ui.fresh=null},reset(){ui.q=ui.reg=ui.state=ui.dif='';render()},
 move(id,b){const l=ranked().map(x=>x.p.id),i=l.indexOf(id),j=i+ +b.dataset.by;[l[i],l[j]]=[l[j],l[i]];put({id:'cfg-order',kind:'cfg',ids:l})},
-del(id,b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen?';return}drop(id);dlg.close();toast('Gelöscht')},
+del(id,b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen?';return}const tr=R[id].kind==='trip'&&tripRides(id).length;drop(id);dlg.close();toast(tr?'Gelöscht. Die abgehakten Pässe bleiben.':'Gelöscht')},
 mode(a){const M=['','light','dark'],o=M.indexOf(cfg().mode||''),y=dlg.scrollTop,go=()=>{put({...cfg(),mode:a});sheet('settings');dlg.scrollTop=y};
   const up=()=>{drip($('#ms'),o,M.indexOf(a));if(!calm.matches)$('.moon')?.animate([{transform:'translateY(70px)',opacity:0},{transform:'translateY(-4px)',opacity:1,offset:.8},{transform:'none'}],{duration:1100,easing:'cubic-bezier(.2,.7,.2,1)'})};
   if(document.startViewTransition&&!calm.matches){const t=document.startViewTransition(go);t.ready.then(up,()=>{});t.finished.catch(()=>{})}else{go();up()}},
@@ -1085,7 +1211,7 @@ async export(){const data=JSON.stringify({app:'passrider',v:1,at:today(),r:Objec
 document.addEventListener('click',e=>{
   if(e.target===dlg){dlg.close();return}
   const b=e.target.closest('[data-act],[data-sheet],[data-tab]');
-  if(b){const d=b.dataset;if(d.act)ACT[d.act](d.arg,b);else if(d.sheet)sheet(d.sheet,{id:d.id,arg:d.arg});else{ui.tab=d.tab;render();scrollTo(0,0)}return}
+  if(b){const d=b.dataset;if(d.act)ACT[d.act](d.arg,b);else if(d.sheet)sheet(d.sheet,{id:d.id,arg:d.arg,trip:d.trip});else{ui.tab=d.tab;render();scrollTo(0,0)}return}
 
 });
 $('#splash').addEventListener('click',e=>e.currentTarget.remove());$('#splash').addEventListener('animationend',e=>{if(e.animationName==='out'&&e.target===e.currentTarget)e.currentTarget.remove()});
@@ -1099,20 +1225,28 @@ document.addEventListener('change',async e=>{const t=e.target;
   else if(t.id==='f-passId'&&!cur.a.id){const p=passOf(t.value);if(p)info(p).d.forEach((v,i)=>$('#f-d'+i).value=v)}
   else if(t.id==='f-a2'){const p=$('#f-ps'),n=num(p.value);if(t.checked){if(n>48){t.dataset.open=p.value;p.value='48'}}else{const o=t.dataset.open||R[cur.a.id]?.psOpen;if(o)p.value=o}}
   else if(t.id==='f-pics'&&t.files.length){const l=[...t.files].slice(0,5-pics.length),big=t.files.length>l.length;toast('Fotos werden vorbereitet');let bad=0;for(const f of l)try{const x=await pic(f);x.url=URL.createObjectURL(new Blob([x.thumb],{type:'image/jpeg'}));pics.push(x)}catch{bad++}picsDraw();toast(bad?'Ein Bild lässt sich nicht lesen':big?'Mehr als fünf Fotos gehen nicht':'Vergiss das Speichern nicht')}
+  else if(t.id==='tadd'&&t.value)ACT.tadd(t.value)
+  else if(t.id==='trev'||t.id==='tback'){const a=cur.a.arg;tourSet(a,t.id==='trev'?{rev:t.checked}:{back:t.checked});reTour(a)}
+  else if(t.id==='f-bikeId'&&cur?.n==='tripform'&&!cur.a.id){if(!$('#f-km').dataset.own)$('#f-km').value=kmSug(draft,R[t.value])}
+  else if(t.id==='f-km'&&cur?.n==='tripform')t.dataset.own=1
+  else if(t.id==='gpxf'&&t.files[0]){const f=t.files[0];if(f.size>3e7){toast('Diese Datei ist zu gross');return}toast('Fahrt wird gelesen');await new Promise(r=>setTimeout(r,30));let d;try{d=readGpx(await f.text())}catch{d={bad:'Diese Datei lässt sich nicht lesen'}}t.value='';if(d.bad){toast(d.bad);return}const o=all('trip').find(x=>x.t0&&x.t0===d.t0&&Math.abs(x.dist-d.dist)<.2);if(o){sheet('trip',{id:o.id});toast('Diese Fahrt ist schon da');return}draft=d;sheet('tripform')}
   else if(t.id==='my')sheet('mates',{arg:t.value})
   else if(t.id==='f-photo'&&t.files[0])await cropOpen(t.files[0]);
   else if(t.id==='imp'&&t.files[0])try{const j=JSON.parse(await t.files[0].text());if(j.app!=='passrider'||!Array.isArray(j.r))throw 0;let n=0;for(const r of j.r)if(r&&KIND.includes(r.kind)&&/^[\w-]{3,60}$/.test(r.id)&&(!R[r.id]||R[r.id].del||r.u>R[r.id].u)){R[r.id]={...r,u:Date.now()};push(R[r.id]);n++}let fn=0;if(Array.isArray(j.f)){toast('Fotos werden eingelesen');for(const x of j.f)if(/^[\w-]{3,60}$/.test(x?.i))try{await PH.put({id:x.i,full:Uint8Array.from(atob(x.a),c=>c.charCodeAt()).buffer,thumb:Uint8Array.from(atob(x.t),c=>c.charCodeAt()).buffer});fn++}catch{}}keep();render();phInfo();if(fn){toast(`${n} Einträge und ${fn} Fotos eingelesen`);return}toast(n?`${n} Einträge eingelesen`:'Alles war schon da')}catch{toast('Das ist keine Passrider-Sicherung')}
 });
 document.addEventListener('submit',e=>{e.preventDefault();if(cur?.n==='hello'){put({...cfg(),name:$('#f-uname').value.trim()});dlg.close();return}const f=Object.fromEntries(new FormData(e.target)),{n,a}=cur,o=R[a.id]||{},id=a.id;
   const bad=['km','l','chf','h','nextKm','nextMo','ccm','ps','tank','kg'].find(k=>f[k]&&num(f[k])==null);if(bad){toast('Bitte gib eine Zahl ein');$('#f-'+bad).focus();return}
-  const c={date:f.date,km:num(f.km),bikeId:f.bikeId||null,note:(f.note||'').trim()};let r,msg='Gespeichert';
-  if(n==='ride'){r={...c,passId:f.passId,stars:+f.stars,diff:[0,1,2,3].map(i=>+f['d'+i])};r.ph=pics.map(x=>x.id);if(!id&&!ridesY(f.passId,f.date.slice(0,4)).length)msg=passOf(f.passId).name+' ist geschafft';const neu=pics.filter(x=>x.full),weg=(o.ph||[]).filter(i=>!r.ph.includes(i));for(const i of weg)PH.del(i);if(neu.length){const rid=()=>rec.id;(async()=>{const bad=[];for(const x of neu)try{await PH.put({id:x.id,full:x.full,thumb:x.thumb})}catch{bad.push(x.id)}if(bad.length){const q=R[rid()];put({...q,ph:q.ph.filter(i=>!bad.includes(i))});toast('Für die Fotos ist kein Platz mehr auf dem Gerät')}else render()})()}}
+  if((n==='ride'||n==='tripform')&&f.link?.trim()&&!linkOf(f.link)){toast('Das ist kein Link von Motobit');$('#f-link').focus();return}
+  const c={date:f.date,km:num(f.km),bikeId:f.bikeId||null,note:(f.note||'').trim()};let r,newRides=null,msg='Gespeichert';
+  if(n==='ride'){r={...c,passId:f.passId,stars:+f.stars,diff:[0,1,2,3].map(i=>+f['d'+i]),trip:o.trip||a.trip||null,k:o.k||0,link:'link'in f?linkOf(f.link):o.link||''};if(!id&&!ridesY(f.passId,f.date.slice(0,4)).length)msg=passOf(f.passId).name+' ist geschafft';}
+  if(n==='tripform'){const d=id?o:draft,H=id?[]:d.hits.map((h,i)=>({...h,i})).filter(h=>f['p'+h.i]),m=H.find(h=>!f['st'+h.i]);if(m){toast('Gib '+passOf(m.id).name+' noch Sterne');$('#p'+m.i+'s1').focus();return}const{hits,kind,u,...z}=d;r={...z,name:f.name.trim(),bikeId:c.bikeId,km:c.km,note:c.note,link:linkOf(f.link)};newRides=H}
+  if(n==='ride'||n==='tripform'){r.ph=pics.map(x=>x.id);const neu=pics.filter(x=>x.full),weg=(o.ph||[]).filter(i=>!r.ph.includes(i));for(const i of weg)PH.del(i);if(neu.length){const rid=()=>rec.id;(async()=>{const bad=[];for(const x of neu)try{await PH.put({id:x.id,full:x.full,thumb:x.thumb})}catch{bad.push(x.id)}if(bad.length){const q=R[rid()];put({...q,ph:q.ph.filter(i=>!bad.includes(i))});toast('Für die Fotos ist kein Platz mehr auf dem Gerät')}else render()})()}}
   if(n==='fuel'){if(!num(f.l)){toast('Wie viele Liter waren es?');$('#f-l').focus();return}r={...c,l:num(f.l),chf:num(f.chf),full:!!f.full}}
   if(n==='service')r={...c,what:f.what,chf:num(f.chf),nextKm:num(f.nextKm),nextMo:num(f.nextMo)};
   if(n==='note')r={...c,title:f.title.trim()};
   if(n==='bike')r={name:f.name.trim(),nick:(f.nick||'').trim(),year:f.year.trim(),ccm:num(f.ccm),ps:num(f.ps),psOpen:f.a2?num($('#f-a2').dataset.open)||o.psOpen||null:null,a2:!!f.a2,tank:num(f.tank),kg:num(f.kg),dry:!!f.dry,km:num(f.km),arch:!!f.arch,photo:photo||(f.nophoto?null:o.photo)||null};
   if(n==='ownpass')r={name:f.name.trim(),h:num(f.h),kt:f.kt.trim(),from:f.from.trim(),to:f.to.trim(),lat:+f.lat||null,lon:+f.lon||null};
-  const k=n==='ownpass'?'pass':n,rec={...r,kind:k,id:id||uid(k+'-')};put(rec);if(n==='bike'&&f.std&&!f.arch)put({...cfg(),bike:rec.id});
+  const k=n==='ownpass'?'pass':n==='tripform'?'trip':n,rec={...r,kind:k,id:id||uid(k+'-')};put(rec);if(newRides){for(const h of newRides){const q=rides(h.id).find(x=>x.date===rec.date&&!tripOf(x));put({...(q||{id:uid('ride-'),kind:'ride',passId:h.id,diff:info(passOf(h.id)).d,note:'',km:null,bikeId:rec.bikeId}),date:rec.date,stars:+f['st'+h.i],trip:rec.id,k:h.k})}draft=null;ui.tab='diary';ui.log='';if(newRides.length)msg=newRides.length===1?passOf(newRides[0].id).name+' ist geschafft':newRides.length+' Pässe sind geschafft'}if(n==='bike'&&f.std&&!f.arch)put({...cfg(),bike:rec.id});
   dlg.close();if(n==='bike')ui.tab='garage';render();toast(msg)});
 dlg.addEventListener('close',()=>{cur=null;snap()});
 // Offene Eingaben überstehen eine neue Version der Seite
