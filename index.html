@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Passrider</title>
+<meta name="description" content="Passstrassen in den Alpen entdecken, abhaken und bewerten. Mit Rangliste, Karte, Tagebuch und Garage.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Passrider">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#c3d5e2">
+<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#0a1622">
+<style>
+:root{color-scheme:light dark;
+--ink:light-dark(#1b2f3d,#e6eef3);--soft:light-dark(#41586a,#a9bdca);--card:light-dark(rgba(248,251,253,.93),rgba(27,46,60,.93));--solid:light-dark(#f4f8fa,#182a37);--line:light-dark(#cddae2,#345061);
+--ground:light-dark(#27475b,#0c1a24);--on:#f3f8fb;--on2:light-dark(#c9dae4,#a9bdca);--acc:light-dark(#2a6180,#8cc3de);--onacc:light-dark(#fff,#0d202c);--field:light-dark(#fff,#0f1f2a);
+--sky1:light-dark(#c3d5e2,#0a1622);--sky2:light-dark(#f3ded6,#2b435a);--m1:light-dark(#b9cad6,#263e52);--m2:light-dark(#8eaabc,#1c3345);--m3:light-dark(#61849a,#142836);--disc:light-dark(#fff6ee,#dfe9f0);
+--glass:light-dark(rgba(236,243,247,.72),rgba(30,50,65,.66));--rim:light-dark(rgba(255,255,255,.9),rgba(190,220,238,.32));--idle:light-dark(#c3ced6,#40596a);--l:#5c9e7c;--m:#d3a548;--s:#c4685a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+html{scroll-padding:14px 0 calc(136px + env(safe-area-inset-bottom))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--acc)}h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.liq{position:relative;isolation:isolate;border:0;background:none;box-shadow:0 8px 26px rgba(8,24,36,.2),0 1px 3px rgba(8,24,36,.12)}
+.liq::before,.liq::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none}
+.liq::before{background:light-dark(rgba(240,245,248,.5),rgba(62,80,92,.34));-webkit-backdrop-filter:blur(4px) saturate(1.2);backdrop-filter:blur(4px) saturate(1.2);box-shadow:inset 0 0 12px light-dark(rgba(255,255,255,.5),rgba(170,210,235,.13)),inset 0 -5px 10px -5px light-dark(rgba(20,50,70,.24),rgba(0,0,0,.4))}
+.liq::after{padding:1.4px;background:linear-gradient(135deg,light-dark(#fff,rgba(225,242,252,.85)),rgba(255,255,255,.12) 30%,rgba(255,255,255,.05) 62%,light-dark(rgba(255,255,255,.95),rgba(200,228,244,.6)));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.drop{position:absolute;z-index:-1;border-radius:99px;background:light-dark(rgba(255,255,255,.6),rgba(205,222,232,.17));box-shadow:inset 1px 1.5px 1px light-dark(#fff,rgba(235,248,255,.6)),inset -1px -1px 1px light-dark(rgba(255,255,255,.8),rgba(200,230,245,.28)),inset 0 -6px 9px -6px light-dark(rgba(30,70,95,.35),rgba(0,0,0,.5)),0 3px 9px rgba(8,24,36,.14)}
+.glass{background:var(--glass);border:1px solid var(--rim);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:inset 0 1px 1px var(--rim),0 10px 28px rgba(10,26,38,.2)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#splash{display:none!important}}
+</style>
+</head>
+<body>
+<script>try{const d=new Date().toDateString();if(localStorage.getItem('passrider.intro3')===d)document.documentElement.classList.add('short');localStorage.setItem('passrider.intro3',d)}catch{}</script>
+<style>
+#splash{position:fixed;inset:0;z-index:50;background:linear-gradient(var(--sky1),var(--sky2) 52%);overflow:hidden;animation:out .7s 5s forwards}
+#splash>div{position:absolute;left:50%;bottom:0;height:100%;aspect-ratio:390/844;transform:translateX(-50%)}
+#splash svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#splash .r{animation:rise 1.2s both cubic-bezier(.2,.75,.2,1)}#splash .r2{animation-delay:.12s}#splash .r3{animation-delay:.24s}
+#sweep{transform:translateY(455px);animation:grow 1.5s .7s both linear}
+#lamp{opacity:0;animation:ride 1.9s 1.15s linear both,gone .3s 2.95s forwards}
+#flare{position:absolute;left:50%;top:55.5%;width:46%;height:1.1%;translate:-50% -50%;opacity:0;background:radial-gradient(closest-side,rgba(255,250,232,.95),rgba(255,238,204,.4) 45%,transparent);animation:shim 1.9s 2.75s both ease-in-out}
+@property --p{syntax:"<percentage>";inherits:false;initial-value:-30%}
+#splash b{position:absolute;isolation:isolate;left:50%;top:44%;translate:-50% -50%;white-space:nowrap;padding:.4em;font-size:min(15.5vw,7.6vh);font-weight:600;letter-spacing:-.035em;color:light-dark(#1b2f3d,#eef5f9);animation:name 1.7s 2.95s both ease-in-out}
+#splash b::after{content:"Passrider";position:absolute;inset:0;padding:inherit;z-index:-1;color:transparent;opacity:0;-webkit-text-stroke:2.2px #fff4d8;-webkit-mask:radial-gradient(90% 400% at 50% 50%,transparent calc(var(--p) - 26%),#000 var(--p),transparent calc(var(--p) + 20%));mask:radial-gradient(90% 400% at 50% 50%,transparent calc(var(--p) - 26%),#000 var(--p),transparent calc(var(--p) + 20%));animation:edge 1.5s 3.35s both ease-in-out}
+@keyframes out{to{opacity:0;visibility:hidden}}@keyframes rise{from{transform:translateY(200px);opacity:0}}@keyframes gone{to{opacity:0}}
+@keyframes shim{0%,100%{opacity:0}40%{opacity:.85}}@keyframes name{from{color:transparent}}@keyframes edge{0%{opacity:0;--p:-20%}20%,75%{opacity:1}100%{opacity:0;--p:95%}}
+@keyframes ride{0.0%{transform:translate(216.3px,846.3px) scale(0.962);opacity:0.00}3.8%{transform:translate(240.1px,788.1px) scale(0.846);opacity:0.31}7.7%{transform:translate(255.7px,739.0px) scale(0.746);opacity:0.62}11.5%{transform:translate(253.1px,697.5px) scale(0.658);opacity:0.92}15.4%{transform:translate(229.6px,662.5px) scale(0.581);opacity:1.00}19.2%{transform:translate(190.8px,632.8px) scale(0.514);opacity:1.00}23.1%{transform:translate(152.7px,607.6px) scale(0.455);opacity:1.00}26.9%{transform:translate(129.3px,586.2px) scale(0.404);opacity:1.00}30.8%{transform:translate(123.6px,568.1px) scale(0.359);opacity:1.00}34.6%{transform:translate(134.0px,552.6px) scale(0.320);opacity:1.00}38.5%{transform:translate(155.3px,539.5px) scale(0.285);opacity:1.00}42.3%{transform:translate(181.0px,528.3px) scale(0.254);opacity:1.00}46.2%{transform:translate(204.9px,518.7px) scale(0.228);opacity:1.00}50.0%{transform:translate(222.4px,510.5px) scale(0.204);opacity:1.00}53.8%{transform:translate(231.3px,503.5px) scale(0.183);opacity:1.00}57.7%{transform:translate(231.8px,497.5px) scale(0.165);opacity:1.00}61.5%{transform:translate(225.8px,492.3px) scale(0.149);opacity:1.00}65.4%{transform:translate(216.0px,487.9px) scale(0.135);opacity:1.00}69.2%{transform:translate(205.4px,484.1px) scale(0.122);opacity:1.00}73.1%{transform:translate(196.2px,480.8px) scale(0.111);opacity:1.00}76.9%{transform:translate(189.7px,478.0px) scale(0.102);opacity:1.00}80.8%{transform:translate(187.2px,475.6px) scale(0.093);opacity:1.00}84.6%{transform:translate(188.6px,473.5px) scale(0.086);opacity:1.00}88.5%{transform:translate(191.0px,471.8px) scale(0.079);opacity:1.00}92.3%{transform:translate(193.2px,470.3px) scale(0.075);opacity:1.00}96.2%{transform:translate(194.4px,469.1px) scale(0.075);opacity:1.00}100.0%{transform:translate(194.9px,468.3px) scale(0.075);opacity:1.00}}
+@keyframes grow{0.0%{transform:translateY(927.2px)}6.2%{transform:translateY(809.8px)}12.5%{transform:translateY(722.8px)}18.8%{transform:translateY(658.2px)}25.0%{transform:translateY(610.0px)}31.2%{transform:translateY(573.9px)}37.5%{transform:translateY(546.7px)}43.8%{transform:translateY(526.2px)}50.0%{transform:translateY(510.7px)}56.2%{transform:translateY(498.9px)}62.5%{transform:translateY(489.9px)}68.8%{transform:translateY(483.0px)}75.0%{transform:translateY(477.7px)}81.2%{transform:translateY(473.6px)}87.5%{transform:translateY(470.5px)}93.8%{transform:translateY(468.2px)}100.0%{transform:translateY(466.8px)}}
+.short #splash{animation:out .35s .85s forwards}.short #splash .r,.short #sweep{animation:none}.short #sweep{transform:none}.short #lamp{animation:none}
+.short #flare,.short #splash b::after{animation:none}.short #splash b{animation-duration:.5s;animation-delay:.05s}
+</style>
+<div id="splash" aria-hidden="true"><div><svg viewBox="0 0 390 844">
+<defs><clipPath id="hc"><path d="M-1200 640C-700 560-260 505-40 487C60 479 130 469.2 195 469.2C262 469.2 330 480 430 492C640 516 1100 580 1600 650V1500H-1200Z"/></clipPath><clipPath id="sw"><rect id="sweep" x="-600" y="0" width="1600" height="900"/></clipPath>
+<linearGradient id="as" x1="0" y1="470" x2="0" y2="844" gradientUnits="userSpaceOnUse"><stop stop-color="light-dark(#8fa6b4,#4c6170)"/><stop offset="1" stop-color="light-dark(#5d7381,#31434f)"/></linearGradient>
+<radialGradient id="lg"><stop stop-color="#fffdf5"/><stop offset=".16" stop-color="#fff3cf"/><stop offset=".45" stop-color="#ffe3a3" stop-opacity=".42"/><stop offset="1" stop-color="#ffe3a3" stop-opacity="0"/></radialGradient></defs>
+<path class="r" d="M-1200 1500L-1200 419L-1128 382L-1054 402L-1002 428L-918 418L-859 301L-790 392L-721 347L-666 401L-580 362L-500 399L-449 331L-375 416L-325 317L-256 397L-170 337L-82 412L-10 400L46 322L84 352L140 268L186 330L238 292L292 344L342 300L396 350L410 410L498 316L551 424L610 304L677 401L738 364L804 414L877 354L964 399L1052 319L1143 399L1199 318L1288 389L1361 337L1419 392L1492 393L1544 391L1600 1500Z" fill="var(--m1)"/><path class="r r2" d="M-1200 1500L-1200 461L-1098 456L-1008 467L-940 360L-874 445L-796 420L-716 463L-620 460L-553 469L-484 425L-385 455L-324 442L-220 468L-134 429L-46 457L-10 440L62 372L96 396L170 350L208 384L262 356L318 412L350 392L400 430L410 451L497 371L581 465L640 366L720 463L821 406L912 436L982 431L1080 465L1173 459L1262 443L1363 377L1443 462L1507 412L1587 467L1600 1500Z" fill="var(--m2)"/><path class="r r3" d="M-1200 640C-700 560-260 505-40 487C60 479 130 469.2 195 469.2C262 469.2 330 480 430 492C640 516 1100 580 1600 650V1500H-1200Z" fill="var(--ground)"/>
+<g clip-path="url(#hc)"><g clip-path="url(#sw)"><path d="M115.5 909.4L122.6 890.6L130.1 873.4L137.8 857.4L145.4 842.7L153.0 829.1L160.5 816.5L167.6 804.7L174.4 793.7L180.7 783.3L186.4 773.6L191.6 764.4L196.1 755.8L199.8 747.6L202.8 739.9L205.1 732.5L206.5 725.5L207.2 718.7L207.1 712.1L206.1 705.6L204.3 699.1L201.6 692.6L198.0 686.1L193.4 679.5L187.8 672.8L181.4 666.2L174.2 659.5L166.3 652.9L157.9 646.4L148.9 639.5L140.6 633.0L132.8 626.6L125.6 620.5L119.2 614.5L113.7 608.7L109.0 603.1L105.3 597.6L102.5 592.4L100.8 587.3L100.1 582.5L100.4 577.8L101.6 573.3L103.7 569.0L106.7 564.8L110.5 560.9L114.9 557.1L120.0 553.5L125.5 550.1L131.5 546.8L137.8 543.7L144.3 540.7L151.0 537.8L157.7 535.0L164.4 532.3L171.1 529.8L177.5 527.3L183.8 524.9L189.7 522.6L195.3 520.4L200.4 518.3L205.1 516.2L209.4 514.2L213.1 512.3L216.2 510.4L218.8 508.6L220.9 506.9L222.4 505.2L223.4 503.6L223.8 502.0L223.7 500.5L223.2 499.0L222.2 497.5L220.8 496.1L219.1 494.8L217.0 493.5L214.7 492.2L212.2 491.0L209.6 489.8L206.8 488.6L204.1 487.5L201.3 486.4L198.6 485.4L196.0 484.4L193.5 483.4L191.2 482.4L189.1 481.5L187.3 480.6L185.7 479.8L184.4 478.9L183.4 478.1L183.1 477.3L183.3 476.6L183.8 475.9L184.4 475.2L185.3 474.5L186.3 473.8L187.3 473.2L188.2 472.6L189.2 472.0L190.0 471.5L190.8 470.9L191.4 470.4L191.9 469.9L192.3 469.4L192.4 468.9L192.5 468.4L192.6 468.0L192.7 467.5L192.8 467.1L192.8 466.7L192.9 466.3L197.1 466.3L197.2 466.7L197.2 467.1L197.3 467.5L197.4 468.0L197.5 468.4L197.6 468.9L197.6 469.4L197.4 469.9L197.1 470.4L196.7 470.9L196.1 471.5L195.5 472.0L194.7 472.6L194.0 473.2L193.2 473.9L192.5 474.5L191.9 475.2L191.5 475.9L191.3 476.6L191.4 477.3L191.9 478.1L193.2 478.9L194.8 479.7L196.7 480.5L198.8 481.4L201.2 482.3L203.8 483.3L206.6 484.2L209.6 485.2L212.6 486.3L215.8 487.3L219.0 488.5L222.2 489.6L225.3 490.8L228.3 492.1L231.1 493.3L233.7 494.7L235.9 496.1L237.9 497.5L239.5 499.0L240.6 500.5L241.3 502.2L241.4 503.8L241.1 505.5L240.1 507.3L238.7 509.2L236.6 511.1L234.0 513.1L230.8 515.2L227.1 517.3L223.0 519.5L218.3 521.8L213.4 524.1L208.1 526.5L202.5 529.0L196.8 531.6L191.0 534.3L185.1 537.0L179.4 539.8L173.9 542.7L168.6 545.7L163.7 548.7L159.2 551.8L155.3 555.0L152.0 558.2L149.3 561.6L147.3 564.9L146.1 568.4L145.6 571.9L146.0 575.6L147.2 579.3L149.2 583.1L152.1 587.1L155.9 591.2L160.5 595.4L166.0 599.8L172.3 604.3L179.3 609.1L187.2 614.0L195.7 619.1L204.8 624.4L214.4 629.8L225.0 635.9L235.4 642.4L245.7 649.2L255.6 656.4L265.1 664.1L274.1 672.3L282.3 681.0L289.7 690.4L296.2 700.3L301.7 710.9L306.0 722.0L309.2 733.6L311.2 745.7L312.1 758.2L312.1 771.1L311.1 784.3L309.5 797.7L307.2 811.4L304.6 825.3L301.7 839.3L298.8 853.4L295.9 867.5L293.3 881.5L291.1 895.2L289.4 908.7L288.2 921.8L287.5 934.4L287.5 946.5Z" fill="light-dark(#eef4f7,#b9cad5)"/><path d="M123.5 911.2L130.2 892.6L137.2 875.5L144.5 859.7L151.9 845.1L159.2 831.4L166.4 818.7L173.4 806.8L180.0 795.7L186.2 785.2L191.9 775.3L196.9 765.9L201.4 757.1L205.1 748.7L208.0 740.7L210.2 733.1L211.5 725.9L212.1 718.9L211.8 712.0L210.7 705.3L208.7 698.7L205.8 692.0L202.0 685.4L197.2 678.7L191.5 671.9L184.9 665.2L177.5 658.6L169.5 652.0L161.0 645.5L152.0 638.7L143.6 632.2L135.7 626.0L128.5 619.9L122.1 613.9L116.4 608.2L111.7 602.7L107.9 597.3L105.1 592.1L103.3 587.1L102.5 582.3L102.7 577.7L103.8 573.2L105.9 568.9L108.8 564.8L112.4 560.9L116.8 557.2L121.7 553.6L127.2 550.2L133.1 546.9L139.3 543.8L145.8 540.8L152.4 537.9L159.1 535.1L165.7 532.4L172.3 529.9L178.8 527.4L185.0 525.0L190.9 522.7L196.4 520.5L201.5 518.3L206.2 516.3L210.4 514.3L214.1 512.3L217.2 510.5L219.8 508.7L221.9 506.9L223.3 505.2L224.3 503.6L224.7 502.0L224.6 500.5L224.0 499.0L223.0 497.5L221.6 496.1L219.8 494.8L217.7 493.5L215.4 492.2L212.9 491.0L210.2 489.8L207.4 488.6L204.6 487.5L201.8 486.4L199.1 485.4L196.5 484.3L194.0 483.4L191.7 482.4L189.6 481.5L187.8 480.6L186.2 479.7L184.8 478.9L183.8 478.1L183.5 477.3L183.7 476.6L184.1 475.9L184.8 475.2L185.7 474.5L186.6 473.8L187.6 473.2L188.6 472.6L189.5 472.0L190.3 471.5L191.1 470.9L191.7 470.4L192.2 469.9L192.5 469.4L192.7 468.9L192.8 468.4L192.8 468.0L192.9 467.5L193.0 467.1L193.0 466.7L193.1 466.3L196.9 466.3L197.0 466.7L197.0 467.1L197.1 467.5L197.2 468.0L197.2 468.4L197.3 468.9L197.3 469.4L197.1 469.9L196.8 470.4L196.4 470.9L195.8 471.5L195.2 472.0L194.4 472.6L193.6 473.2L192.9 473.9L192.1 474.5L191.5 475.2L191.1 475.9L190.9 476.6L191.0 477.3L191.5 478.1L192.8 478.9L194.3 479.7L196.2 480.5L198.3 481.4L200.7 482.3L203.3 483.3L206.1 484.2L209.0 485.2L212.1 486.3L215.2 487.4L218.4 488.5L221.5 489.6L224.6 490.8L227.6 492.1L230.4 493.4L232.9 494.7L235.2 496.1L237.1 497.5L238.7 499.0L239.8 500.5L240.4 502.1L240.5 503.8L240.1 505.5L239.2 507.3L237.7 509.2L235.6 511.1L232.9 513.1L229.7 515.1L226.0 517.2L221.8 519.4L217.2 521.7L212.2 524.0L206.8 526.5L201.2 529.0L195.5 531.5L189.6 534.2L183.7 536.9L178.0 539.7L172.4 542.6L167.0 545.6L162.1 548.6L157.5 551.7L153.5 554.9L150.1 558.2L147.3 561.5L145.3 564.9L144.0 568.4L143.5 572.0L143.8 575.7L144.9 579.4L146.9 583.3L149.7 587.3L153.5 591.5L158.0 595.8L163.5 600.2L169.8 604.8L176.8 609.6L184.6 614.6L193.1 619.7L202.2 625.1L211.8 630.6L222.3 636.7L232.6 643.2L242.7 650.0L252.5 657.1L261.8 664.8L270.5 672.9L278.5 681.6L285.6 690.8L291.8 700.6L297.0 711.0L301.0 721.8L303.9 733.2L305.7 745.0L306.4 757.3L306.0 769.8L304.9 782.7L303.0 795.9L300.5 809.3L297.7 822.9L294.5 836.7L291.4 850.6L288.3 864.6L285.4 878.5L282.9 892.3L280.9 905.9L279.4 919.1L278.5 932.0L278.2 944.5Z" fill="url(#as)"/><path d="M198.7 911.4L202.6 895.7L207.0 880.6L211.8 866.0L215.9 867.4L211.2 882.0L207.0 897.0L203.4 912.6ZM231.1 817.0L236.3 804.7L241.0 792.8L245.3 781.3L248.6 782.2L244.4 793.9L239.7 805.9L234.7 818.3ZM255.1 742.6L255.7 732.9L255.3 723.4L253.8 714.3L256.5 714.3L258.1 723.6L258.6 733.1L258.1 743.1ZM239.6 683.6L233.3 675.8L226.2 668.3L218.2 661.0L220.0 660.6L228.1 667.9L235.4 675.4L241.8 683.3ZM184.4 636.5L175.0 630.3L166.1 624.3L157.8 618.5L159.4 618.2L167.6 623.9L176.5 629.9L186.0 636.1ZM134.5 599.0L130.2 594.1L126.8 589.3L124.5 584.7L125.8 584.6L128.2 589.2L131.6 593.9L135.9 598.8ZM124.2 569.2L126.2 565.3L129.0 561.5L132.6 557.9L133.7 557.9L130.1 561.5L127.3 565.3L125.3 569.2ZM150.8 545.6L156.7 542.5L163.0 539.5L169.4 536.6L170.1 536.7L163.8 539.6L157.6 542.6L151.6 545.7ZM192.5 526.9L198.4 524.5L204.0 522.1L209.2 519.8L209.9 519.8L204.7 522.1L199.1 524.5L193.2 527.0ZM224.1 512.1L226.9 510.1L229.1 508.2L230.8 506.4L231.3 506.4L229.7 508.3L227.5 510.1L224.7 512.1ZM231.8 500.3L230.9 498.8L229.6 497.3L227.8 495.8L228.2 495.8L230.0 497.3L231.4 498.8L232.3 500.3ZM218.7 491.0L215.8 489.7L212.8 488.5L209.7 487.4L210.0 487.4L213.1 488.5L216.2 489.7L219.1 491.0ZM199.1 483.5L196.6 482.6L194.2 481.6L192.2 480.7L192.4 480.7L194.5 481.6L196.8 482.6L199.4 483.5ZM187.2 477.7L187.1 476.9L187.3 476.1L187.9 475.4L188.1 475.4L187.6 476.1L187.3 476.9L187.5 477.7ZM190.9 473.0L191.8 472.4L192.6 471.8L193.3 471.2L193.5 471.2L192.8 471.8L191.9 472.4L191.1 473.0Z" fill="#f5efdc"/></g>
+<g id="lamp"><ellipse cy="26" rx="150" ry="62" fill="url(#lg)" opacity=".75"/><circle r="92" fill="url(#lg)"/></g></g></svg><i id="flare"></i><b>Passrider</b></div></div>
+
+<style>
+#scene{position:absolute;top:0;left:0;right:0;height:640px;background:linear-gradient(var(--sky1),var(--sky2) 48%);overflow:hidden;z-index:-1}
+#scene.low{height:350px}#scene svg{position:absolute;left:0;bottom:0;width:100%;height:480px}#scene.low svg{height:270px}
+#scene i{position:absolute;right:max(17%,calc(50% - 170px));top:98px;width:58px;height:58px;border-radius:50%;background:var(--disc)}#scene.low i{top:66px;width:44px;height:44px}
+#wrap{max-width:600px;margin:auto;padding:calc(22px + env(safe-area-inset-top)) 16px calc(150px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:0 4px}
+header h1{flex:none;font-size:28px;font-weight:600;letter-spacing:-.6px}
+.pill{min-height:44px;border-radius:22px;padding:0 16px;font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:8px;max-width:210px}
+.pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.round{width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center;flex:none}
+#dock{position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(calc(100% - 28px),430px);display:flex;justify-content:space-between;gap:10px;align-items:center}
+nav{--h:66px;flex:0 1 auto;width:100%;height:var(--h);border-radius:33px;padding:5px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav .drop{top:5px;bottom:5px;left:calc(5px + (100% - 10px)/4*var(--i,0));width:calc((100% - 10px)/4)}
+nav button,#plus{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;font-weight:500;border-radius:28px}
+nav button span{line-height:16px}nav button[aria-current=page]{color:var(--acc);font-weight:600}
+#plus{flex:none;width:66px;height:66px;border-radius:50%;color:var(--ink);transition:transform .25s}#plus svg{width:27px;height:27px;stroke-width:2.1}#plus:active,.round:active,.pill:active{transform:scale(1.07)}
+#base{position:fixed;z-index:9;left:0;right:0;bottom:0;height:calc(104px + env(safe-area-inset-bottom));background:var(--ground)}
+#base::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:26px;background:linear-gradient(transparent,var(--ground));pointer-events:none}
+#base svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
+svg.i{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.card{background:var(--card);border:1px solid var(--rim);border-radius:26px;padding:18px;box-shadow:0 10px 28px rgba(10,26,38,.14)}
+.btn{min-height:46px;border:0;border-radius:23px;padding:0 20px;background:var(--acc);color:var(--onacc);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.btn.q{background:none;border:1px solid var(--line);color:var(--ink);font-weight:500}.btn.q.on{color:var(--on)}.btn.bad{background:none;color:light-dark(#a03a2b,#f0a497);border:1px solid currentColor}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.soft{color:var(--soft)}.sm{font-size:14px}.on{color:var(--on)}
+.sec{color:var(--on);font-size:18px;font-weight:600;margin:26px 6px 12px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:7px}.st{color:var(--acc);letter-spacing:1px}
+.bar{height:6px;border-radius:3px;background:light-dark(rgba(255,255,255,.75),rgba(190,220,238,.22));overflow:hidden}.bar i{display:block;height:100%;border-radius:3px;background:var(--acc)}
+.big{font-size:70px;line-height:76px;font-weight:300;letter-spacing:-2.5px}
+.lands{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:2px 0 18px}.lands button{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--on2);font-size:clamp(10.5px,3.1vw,14px)}.orb{width:min(62px,16vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;transition:transform .25s}.orb svg{width:62%;height:62%;overflow:visible}.orb polygon{fill:light-dark(rgba(255,255,255,.2),rgba(200,220,232,.12));stroke:light-dark(rgba(255,255,255,.75),rgba(200,220,232,.5));stroke-width:1.1;stroke-linejoin:round}
+.lands button:active .orb{transform:scale(1.08)}.lands [aria-pressed=true]{color:var(--on);font-weight:600}.lands [aria-pressed=true] .orb{box-shadow:0 0 0 2px light-dark(#cfe6f3,#8cc3de),0 6px 18px rgba(8,24,36,.28)}.lands [aria-pressed=true] polygon{fill:light-dark(#d9eefa,#8cc3de);stroke:light-dark(#fff,#cfe8f5)}
+.fresh[aria-pressed=true] svg{animation:fill .7s cubic-bezier(.3,.7,.3,1)}@keyframes fill{from{clip-path:inset(100% -10% -10%);opacity:.4}to{clip-path:inset(-10%)}}
+.tools{scroll-margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:14px;background:var(--field);padding:10px 13px;font-size:16px}
+::placeholder{color:var(--soft);opacity:1}.tools input,.seg{grid-column:1/-1}.seg{position:relative;isolation:isolate;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-radius:24px;padding:4px;gap:4px}
+.seg button{border:0;background:none;min-height:44px;border-radius:20px;font-size:15px;font-weight:500;padding:0 6px}.seg button[aria-pressed=true]{font-weight:600}.seg .drop{top:4px;bottom:4px;left:calc(4px + (100% - 8px)/var(--n)*var(--i));width:calc((100% - 8px)/var(--n))}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pc{text-align:left;border-radius:22px;padding:13px;display:flex;flex-direction:column;gap:1px}.pc svg.mt{height:38px;margin-bottom:7px}.pc b{font-size:16px;line-height:1.25}.pc b,h2,.item b{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+svg.mt{display:block;width:100%;height:54px}
+.item{width:100%;text-align:left;border-radius:20px;padding:13px 15px;margin-bottom:9px;display:flex;gap:12px;align-items:center}.item>div{flex:1}
+.map{position:relative;overflow:hidden;border-radius:20px;aspect-ratio:1.18;touch-action:pan-y;user-select:none;-webkit-user-select:none}.map svg:not(.i){display:block;width:100%;height:100%}.mreset{position:absolute;right:8px;top:8px;border:1px solid var(--rim);background:light-dark(rgba(255,255,255,.86),rgba(38,60,75,.88))}.mreset[hidden],.mpass[hidden]{display:none}.mpass{position:absolute;right:8px;top:8px;min-height:44px;border-radius:22px;padding:0 15px;font-size:14px;font-weight:600;border:1px solid var(--rim);background:light-dark(rgba(255,255,255,.88),rgba(38,60,75,.9))}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.facts b{display:block;font-size:17px;font-weight:600}
+.warn{border-radius:16px;padding:12px 14px;background:light-dark(#f6ead0,#443a22);font-size:15px;margin:12px 0}
+</style>
+<div id="scene" aria-hidden="true"><i></i><svg viewBox="0 0 390 480" preserveAspectRatio="none">
+<path d="M0 122L38 92 62 104 112 54 138 76 160 62 206 102 244 76 276 92 318 48 346 74 390 44V480H0Z" fill="var(--m1)"/>
+<path d="M0 156L44 130 84 152 136 108 164 128 192 116 250 162 300 120 332 140 390 102V480H0Z" fill="var(--m2)"/>
+<path d="M0 212C50 170 88 192 128 176 178 156 214 224 268 196 312 174 344 184 390 158V480H0Z" fill="var(--m3)"/>
+<path d="M0 420C70 380 130 414 196 396 268 376 320 404 390 374V480H0Z" fill="var(--ground)"/></svg></div>
+<div aria-hidden="true" style="position:fixed;z-index:8;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)"></div>
+<div id="wrap"><main id="main"></main></div>
+<div id="base" aria-hidden="true"><svg viewBox="0 0 390 104" preserveAspectRatio="none"><path d="M0 52L38 30 66 40 118 12 148 32 186 20 232 44 276 22 318 38 356 16 390 30V104H0Z" fill="var(--m3)" opacity=".5"/><path d="M0 74L52 50 92 64 150 40 196 62 246 46 300 68 344 48 390 62V104H0Z" fill="var(--m2)" opacity=".42"/><path d="M0 90C70 70 130 88 200 78 280 68 330 86 390 74V104H0Z" fill="var(--ground)" opacity=".75"/></svg></div>
+<div id="dock"><nav class="liq" aria-label="Hauptmenü"><i class="drop"></i>
+<button data-tab="home"><svg class="i" viewBox="0 0 24 24"><path d="M2.5 19L9 7l4 7 2.500-4 6 9z"/></svg><span>Pässe</span></button>
+<button data-tab="rank"><svg class="i" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg><span>Rangliste</span></button>
+<button data-tab="diary"><svg class="i" viewBox="0 0 24 24"><path d="M6 4h12v16H6zM9.500 9h5M9.500 13h5"/></svg><span>Tagebuch</span></button>
+<button data-tab="garage"><svg class="i" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6v10H3zM7 20v-7h10v7"/></svg><span>Garage</span></button>
+</nav><button id="plus" class="liq" aria-label="Neuer Eintrag" data-sheet="add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+
+<style>
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:600px;max-height:92dvh;border-radius:30px 30px 0 0;background:var(--solid);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+dialog[open]{animation:up .38s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(60px);opacity:0}}
+dialog::backdrop{background:rgba(8,20,30,.45);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+@media(min-width:700px){dialog{margin:auto;border-radius:30px}}
+#body{padding:18px 18px calc(26px + env(safe-area-inset-bottom))}#body h2{font-size:26px;font-weight:600;letter-spacing:-.5px;line-height:1.15}#body h3{font-size:17px;margin:22px 0 10px}
+label.f{display:block;margin-top:14px;font-size:15px;font-weight:500}label.f>*{margin-top:5px;font-weight:400}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.acts{display:grid;gap:10px;margin-top:20px}
+fieldset{border:0;padding:0;margin:14px 0 0}legend{padding:0;font-size:15px;font-weight:500}
+.stars{display:flex}.stars input{position:absolute;opacity:0;width:1px;min-height:1px}.stars label{font-size:36px;line-height:48px;width:50px;text-align:center;color:var(--idle);cursor:pointer}
+.stars label:has(~input:checked),.stars input:checked+label{color:var(--acc)}.stars input:focus-visible+label{outline:3px solid var(--acc);border-radius:10px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);min-height:44px}.chk{display:flex;gap:10px;align-items:center;min-height:46px;margin-top:10px}.chk input{width:22px;min-height:22px;accent-color:var(--acc)}
+.lv{display:grid;grid-template-columns:120px 1fr;gap:8px 12px;align-items:center;font-size:15px}.lv .bar{background:var(--line)}
+#toast{position:fixed;z-index:60;left:50%;bottom:calc(118px + env(safe-area-inset-bottom));transform:translateX(-50%);border-radius:22px;padding:11px 18px;font-size:15px;max-width:88%;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s}#toast.on{opacity:1;color:var(--ink)}
+.photo{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:18px;display:block;margin-bottom:14px}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><div id="body"></div></dialog>
+<dialog id="crop" aria-label="Foto zuschneiden"><div style="padding:18px"><h2 style="font-size:24px;font-weight:600">Foto zuschneiden</h2><p class="soft sm" style="margin:4px 0 12px">Schieben mit einem Finger, zoomen mit zwei. So wie du es hier siehst, erscheint es in der Garage.</p>
+<canvas id="cv" width="900" height="600" style="display:block;width:100%;aspect-ratio:3/2;border-radius:18px;touch-action:none;cursor:grab"></canvas>
+<label style="display:block;margin-top:12px;font-size:15px">Zoom<input type="range" id="cz" min="1" max="5" step="0.01" value="1"></label>
+<div class="acts" style="margin-top:8px"><button class="btn q" data-act="turn">Um 90 Grad drehen</button><button class="btn" data-act="cropOk">Übernehmen</button><button class="btn q" data-act="cropNo">Abbrechen</button></div></div></dialog>
+<div id="toast" class="glass" role="status"></div>
+
+<script>
+{
+// ---------- Pässe. Höhe, Orte, Steigung und Sperre nach TCS, sonst Wikipedia; Anspruch = eigene Starteinstufung
+// id|Name|m|Kanton|Region|von|nach|max. %|Sperre (Monate)|lat|lon|Kehren,Breite,Steilheit,Ausgesetztheit|Text|Hinweis
+const RAW=`albula|Albulapass|2312|GR|Graubünden|Bergün|La Punt|12|12-5|46.583|9.837|3,3,4,3|Karge Hochebene oben, auf der Bergüner Seite begleitet dich die Albulabahn.
+bernina|Berninapass|2328|GR|Graubünden|Pontresina|Poschiavo|10||46.410|10.019|3,2,3,2|Weite Kurven mit Blick auf Gletscher und die Berninabahn.
+fluela|Flüelapass|2383|GR|Graubünden|Davos|Susch|8|1-5|46.750|9.948|3,2,3,2|Flüssig zu fahren, oben liegen kleine Seen direkt an der Strasse.
+julier|Julierpass|2284|GR|Graubünden|Savognin|Silvaplana|12||46.472|9.728|2,2,3,2|Gut ausgebaut, auf der Passhöhe stehen Reste römischer Säulen.
+lenzerheide|Lenzerheidepass|1547|GR|Graubünden|Chur|Tiefencastel|11||46.755|9.555|2,1,3,1|Entspannte Strecke durch Wald und am Heidsee vorbei.
+lukmanier|Lukmanierpass|1914|GR/TI|Graubünden|Disentis|Olivone|9||46.563|8.801|2,2,2,2|Sanfter Übergang ins Tessin, oben mit Stausee.
+maloja|Malojapass|1815|GR|Graubünden|Silvaplana|Chiavenna (I)|9||46.401|9.695|4,2,3,2|Von Osten fast eben, nach Westen fällt die Strasse in engen Kehren ins Bergell ab.
+ofen|Ofenpass|2149|GR|Graubünden|Zernez|Santa Maria Val Müstair|14||46.640|10.292|2,2,3,2|Führt am Schweizerischen Nationalpark vorbei ins Val Müstair.
+bernardino|San-Bernardino-Pass|2065|GR|Graubünden|Hinterrhein|San Bernardino|10|11-5|46.496|9.171|4,3,3,2|Viele Kehren über der Autobahn, oben Granit und ein kleiner See.
+spluegen|Splügenpass|2113|GR|Graubünden|Splügen|Chiavenna (I)|13|11-3|46.505|9.330|5,4,4,4|Kehre an Kehre, auf der italienischen Seite eng und mit Tunnels.
+umbrail|Umbrailpass|2501|GR|Graubünden|Santa Maria Val Müstair|Bormio (I)|12|11-4|46.542|10.433|5,4,4,3|Die höchste Passstrasse der Schweiz, gleich neben dem Stilfserjoch.
+oberalp|Oberalppass|2044|UR/GR|Zentralschweiz|Andermatt|Sedrun||12-4|46.659|8.671|3,2,3,2|Kehren über Andermatt, oben ein See und die Bahn neben der Strasse.
+furka|Furkapass|2429|UR/VS|Zentralschweiz|Realp|Gletsch|11|11-6|46.572|8.415|4,4,3,4|Hochalpin und aussichtsreich, auf der Walliser Seite beim Rhonegletscher.
+gotthard|Gotthardpass|2108|UR/TI|Zentralschweiz|Andermatt|Airolo|9|11-5|46.556|8.567|3,1,3,2|Breite Strasse mit weitem Blick. Die alte Tremola mit Kopfsteinpflaster liegt daneben.
+klausen|Klausenpass|1948|UR/GL|Zentralschweiz|Altdorf UR|Linthal|9|11-5|46.868|8.855|4,3,3,4|Schmal am Fels entlang, dazwischen der weite Urnerboden.
+susten|Sustenpass|2224|BE/UR|Zentralschweiz|Innertkirchen|Wassen|9|11-6|46.730|8.447|3,2,3,3|Schön gebaute Strasse mit Tunnels und Blick auf den Steingletscher.
+bruenig|Brünigpass|1008|BE/OW|Zentralschweiz|Lungern|Brienzwiler|13||46.757|8.137|2,1,3,1|Kurze Verbindung zwischen Obwalden und dem Berner Oberland, oft viel Verkehr.
+glaubenberg|Glaubenbergpass|1543|LU/OW|Zentralschweiz|Entlebuch|Sarnen|11|11-4|46.898|8.112|3,4,3,2|Ruhige Nebenstrasse durch Moor und Wald.
+glaubenbielen|Glaubenbielenpass|1611|LU/OW|Zentralschweiz|Sörenberg|Giswil|12|11-5|46.819|8.093|4,4,4,3|Die Panoramastrasse mit Blick auf die Obwaldner Seen.
+aecherli|Ächerlipass|1457|OW/NW|Zentralschweiz|Kerns|Dallenwil|16|12-4|46.917|8.325|4,5,5,3|Sehr schmale, steile Bergstrasse. Ausweichstellen nutzen.
+ibergeregg|Ibergeregg|1406|SZ|Zentralschweiz|Schwyz|Oberiberg|10||47.018|8.732|4,3,3,2|Kurvig hinauf mit Blick auf den Vierwaldstättersee und die Mythen.
+pragel|Pragelpass|1548|SZ/GL|Zentralschweiz|Muotathal|Riedern|18|11-6|47.000|8.867|4,5,5,3|Einsam und einspurig, am Ende der Klöntalersee.|Samstags und sonntags gilt auf der Glarner Seite ein Fahrverbot für Motorfahrzeuge. Beachte die Signale vor Ort.
+sattelegg|Sattelegg|1190|SZ|Zentralschweiz|Willerzell|Siebnen|14||47.127|8.847|3,3,3,1|Kurvige Waldstrecke zwischen Sihlsee und Wägital.
+etzel|Etzelpass|950|SZ|Zentralschweiz|Pfäffikon SZ|Einsiedeln|20||47.176|8.760|3,4,5,1|Kurz, aber stellenweise richtig steil, mit Blick auf den Zürichsee.
+grimsel|Grimselpass|2164|BE/VS|Bern|Innertkirchen|Gletsch|11|11-6|46.561|8.338|3,2,3,3|Granit, Stauseen und lange, flüssige Kurven.
+schallenberg|Schallenberg|1167|BE|Bern|Oberei|Schangnau|10||46.826|7.797|3,2,3,1|Bei Töfffahrern sehr beliebt, schöne Kurvenfolge im Emmental.
+gurnigel|Gurnigelpass|1608|BE|Bern|Riggisberg|Zollhaus|12||46.732|7.448|3,3,3,1|Waldstrasse in den Voralpen mit Weitblick Richtung Mittelland.
+jaun|Jaunpass|1509|FR/BE|Bern|Broc|Reidenbach|14||46.592|7.338|4,2,4,2|Enge Kehren auf der Berner Seite, sanfter im Greyerzerland.
+saanenmoeser|Saanenmöser|1279|BE|Bern|Zweisimmen|Saanen|7||46.517|7.312|1,1,2,1|Gemütlicher Übergang vom Simmental ins Saanenland.
+nufenen|Nufenenpass|2478|VS/TI|Wallis|Ulrichen|Airolo|16|11-6|46.477|8.387|4,3,5,4|Steil hinauf, oben Sicht auf die Berner Alpen.
+simplon|Simplonpass|2005|VS|Wallis|Brig|Iselle (I)|9||46.252|8.033|2,1,3,2|Breit ausgebaut mit grossen Brücken, südlich durch die Gondoschlucht.
+bernhard|Grosser St. Bernhard|2469|VS|Wallis|Martigny|Aosta (I)|11|10-6|45.869|7.170|4,3,3,3|Historischer Übergang mit dem bekannten Hospiz.
+sanetsch|Sanetschpass|2252|VS|Wallis|Sion|Sanetsch Stausee||10-6|46.331|7.286|4,4,4,4|Lange, einsame Auffahrt aus dem Rhonetal.|Die Strasse endet beim Stausee. Nach Gsteig führt keine Strasse, du fährst gleich zurück.
+forclaz|Col de la Forclaz|1526|VS|Wallis|Martigny|Le Châtelard VS|12||46.058|7.001|3,1,4,2|Auffahrt durch die Rebberge mit Blick übers Rhonetal, weiter Richtung Chamonix.
+morgins|Pas de Morgins|1371|VS|Wallis|Monthey|Abondance (F)|8||46.250|6.845|4,2,3,2|Viele Kehren über Monthey, dann sanft nach Frankreich.
+pillon|Col du Pillon|1546|VD/BE|Waadt|Les Diablerets|Gstaad|11||46.355|7.207|2,2,3,1|Unter dem Les-Diablerets-Massiv, gut kombinierbar mit Croix und Mosses.
+mosses|Col des Mosses|1445|VD|Waadt|Aigle|Château-d'Oex|11||46.396|7.101|2,1,3,1|Breite, flüssige Strasse über eine Hochebene.
+croix|Col de la Croix|1778|VD|Waadt|Bex|Les Diablerets|12|11-5|46.326|7.128|4,3,4,2|Kurvenreich über Villars, oben ruhig und grün.
+marchairuz|Col du Marchairuz|1447|VD|Waadt|Bière|Le Brassus|||46.552|6.252|3,3,3,1|Viel Wald und Juraweiden, Richtung Genfersee mit Weitblick.
+mollendruz|Col du Mollendruz|1174|VD|Waadt|Mont-la-Ville|Le Pont|8||46.648|6.363|2,2,2,1|Leichter Jurapass, der am Lac de Joux endet.
+chasseral|Chasseral|1502|BE|Jura|Saint-Imier|Nods|11|12-4|47.130|7.050|3,4,3,2|Schmale Höhenstrasse, bei klarer Sicht siehst du die ganze Alpenkette.
+vuedesalpes|Vue des Alpes|1283|NE|Jura|Neuchâtel|La Chaux-de-Fonds|9||47.072|6.870|3,1,3,1|Der Name sagt es: Alpenblick bei gutem Wetter.
+weissenstein|Weissenstein|1279|SO|Jura|Oberdorf SO|Gänsbrunnen|22|11-3|47.252|7.504|4,4,5,2|Der steilste Pass in dieser Sammlung.|Sonntags und an Feiertagen gilt von 9 bis 16 Uhr ein Fahrverbot (Regelung von 2014). Beachte die Signale vor Ort.
+passwang|Passwang|943|SO|Jura|Erschwil|Mümliswil|11||47.367|7.675|3,2,3,1|Kurvige Jurastrecke mit Tunnel, beliebt bei Töfffahrern.
+schelten|Scheltenpass|1051|SO/JU|Jura|Balsthal|Mervelier|15||47.335|7.560|4,4,4,2|Eng, abgelegen und wenig befahren.
+schwaegalp|Schwägalp|1299|SG/AR|Ostschweiz|Neu St. Johann|Urnäsch|12||47.256|9.318|3,2,3,1|Direkt unter dem Säntis durch.
+wildhaus|Wildhauspass|1090|SG|Ostschweiz|Wattwil|Gams|15||47.204|9.355|2,1,3,1|Durchs Toggenburg, zwischen Churfirsten und Alpstein.
+hulftegg|Hulftegg|953|ZH/SG|Ostschweiz|Steg im Tösstal|Mühlrüti|10||47.370|8.975|3,2,3,1|Kurze, kurvige Feierabendrunde im Zürcher Oberland.
+kerenzerberg|Kerenzerberg|734|GL|Ostschweiz|Mollis|Mühlehorn|9||47.117|9.115|3,2,3,1|Hoch über dem Walensee mit freier Sicht aufs Wasser.
+albis|Albispass|791|ZH|Ostschweiz|Langnau am Albis|Hausen am Albis|8||47.275|8.522|2,1,2,1|Der Hausberg für Zürcher Töfffahrer.`;
+// Land|id|Name|m|Kanton|Region|von|nach|max. %|Sperre (? = keine Angabe)|lat|lon|Anspruch|Text|Hinweis|M = Maut. Quellen: TCS, Wikipedia, alpenpaesse.de; Texte und Anspruch selbst verfasst
+const RAW2=`CH|boezberg|Bözberg|569|AG|Jura|Brugg AG|Frick|8||47.49|8.16|2121
+CH|chalet|Chalet-à-Gobet|872|VD|Waadt|Lausanne|Moudon||?|46.57|6.70|1111
+CH|pierrepertuis|Col de Pierre-Pertuis|827|BE|Jura|Sonceboz|Tavannes|7||47.21|7.19|2121
+CH|givrine|Col de la Givrine|1228|VD|Waadt|Nyon|Les Rousses (F)|8||46.455|6.09|3231
+CH|etroits|Col des Etroits|1152|VD|Waadt|Yverdon-les-Bains|Pontarlier (F)|8||46.84|6.51|2221
+CH|montets|Col des Montets|1461|VS|Wallis|Martigny|Chamonix (F)|11||46.004|6.923|2231|Liegt schon auf französischem Boden, direkt nach der Forclaz.
+CH|planches|Col des Planches|1408|VS|Wallis|Martigny|Sembrancher|9||46.09|7.12|4432
+CH|pontins|Col des Pontins|1119|BE/NE|Jura|Saint-Imier|Neuchâtel|10||47.127|6.99|3231
+CH|rangiers|Col des Rangiers|856|JU|Jura|Cornol|Develier|6||47.385|7.20|3221
+CH|roches|Col des Roches|920|NE|Jura|Le Locle|Morteau (F)|7||47.05|6.72|2122
+CH|lein|Col du Lein|1686|VS|Wallis|Saxon|Sembrancher|6|11-5|46.11|7.16|4532||Kleine Bergstrasse. Prüfe vorher, ob sie durchgehend asphaltiert ist.
+CH|livigno|Forcola di Livigno|2315|GR|Graubünden|La Motta GR|Livigno (I)|13|11-6|46.441|10.056|3343|Karger Übergang vom Berninapass ins zollfreie Livigno.
+CH|tourne|La Tourne|1170|NE|Jura|Corcelles NE|Les Ponts-de-Martel|11||46.99|6.78|2131
+CH|crosin|Mont-Crosin|1227|BE|Jura|Saint-Imier|Tramelan|11||47.18|7.03|3231|Zwischen den grossen Windrädern hindurch.
+CH|ceneri|Monte Ceneri|556|TI|Tessin|Cadenazzo|Rivera||?|46.14|8.91|2121
+CH|obhauenstein|Oberer Hauenstein|730|SO/BL|Jura|Balsthal|Oberdorf BL|10||47.34|7.75|2131
+CH|raten|Ratenpass|1077|ZG/SZ|Zentralschweiz|Oberägeri|Biberbrugg|9||47.146|8.665|2231
+CH|ricken|Rickenpass|795|SG|Ostschweiz|St. Gallenkappel|Wattwil|9||47.27|9.05|2121
+CH|ruppen|Ruppenpass|1016|AR/SG|Ostschweiz|Trogen|Altstätten|9||47.39|9.50|3231
+CH|salhoehe|Salhöhe|787|SO/AG|Jura|Kienberg|Erlinsbach|11||47.43|7.98|3231
+CH|sattel|Sattel|933|SZ|Zentralschweiz|Schindellegi|Schwyz||?|47.09|8.64|1111
+CH|luzisteig|St. Luzisteig|716|GR|Graubünden|Maienfeld|Balzers|11||47.035|9.525|2231|Kurze Strecke nach Liechtenstein, mitten durch eine alte Festung.
+CH|staffelegg|Staffelegg|620|AG|Jura|Aarau|Frick||?|47.435|8.06|2121
+CH|stoss|Stosspass|971|AR/SG|Ostschweiz|Gais|Altstätten||?|47.36|9.49|3231
+CH|unthauenstein|Unterer Hauenstein|690|SO/BL|Jura|Olten|Sissach|7||47.38|7.87|2121
+CH|wasserfluh|Wasserfluh|843|SG|Ostschweiz|Lichtensteig|St. Peterzell|10||47.32|9.13|3231
+CH|wolfgang|Wolfgangpass|1631|GR|Graubünden|Klosters|Davos|10||46.833|9.853|2121
+DE|riedberg|Riedbergpass|1407||Bayerische Alpen|Balderschwang|Fischen im Allgäu||?|47.45|10.17|3252|Der höchste befahrbare Pass Deutschlands, stellenweise sehr steil.
+DE|oberjoch|Oberjoch|1178||Bayerische Alpen|Bad Hindelang|Tannheim (A)||?|47.515|10.405|5231|Die Jochstrasse hat eine Kurve nach der anderen.
+DE|ammersattel|Ammersattel|1118||Bayerische Alpen|Ettal|Reutte (A)||?|47.533|10.884|2221|Vorbei an Schloss Linderhof zum Plansee.
+DE|ettal|Ettaler Sattel|869||Bayerische Alpen|Oberau|Ettal||?|47.57|11.10|2121
+DE|scharnitz|Scharnitzpass|960||Bayerische Alpen|Mittenwald|Scharnitz (A)||?|47.398|11.267|1111
+DE|kesselberg|Kesselberg|858||Bayerische Alpen|Kochel am See|Walchensee||?|47.62|11.35|5231|Berühmte Kurvenstrecke zwischen Kochelsee und Walchensee.|Bergauf Richtung Walchensee gilt für Motorräder ein Fahrverbot: April bis Oktober, täglich 15 bis 22 Uhr. Beachte die Signale vor Ort, am Wochenende können andere Zeiten gelten.
+DE|achenpass|Achenpass|941||Bayerische Alpen|Kreuth|Achenkirch (A)||?|47.60|11.64|2121
+DE|spitzing|Spitzingsattel|1127||Bayerische Alpen|Schliersee|Spitzingsee||?|47.672|11.885|2131
+DE|sudelfeld|Sudelfeld|1123||Bayerische Alpen|Bayrischzell|Oberaudorf||?|47.68|12.04|4231|Beliebte Strecke am Wendelstein mit dem Tatzelwurm.|2025 und 2026 war die Fahrt Richtung Bayrischzell für Motorräder von 11 bis 21 Uhr gesperrt. Wie es 2027 weitergeht, war Ende 2026 offen. Prüfe es vor der Fahrt.
+DE|ursprung|Ursprungpass|840||Bayerische Alpen|Bayrischzell|Thiersee (A)||?|47.605|12.04|2221
+DE|maserer|Masererpass|793||Bayerische Alpen|Unterwössen|Reit im Winkl||?|47.71|12.45|2121
+DE|schwarzbachwacht|Schwarzbachwacht|868||Bayerische Alpen|Ramsau bei Berchtesgaden|Schneizlreuth||?|47.65|12.84|2221
+DE|rossfeld|Rossfeld-Panoramastrasse|1560||Bayerische Alpen|Berchtesgaden|Oberau Berchtesgaden||?|47.63|13.09|3232|Aussichtsstrasse hoch über dem Salzachtal.||M
+DE|schauinsland|Schauinsland|1284||Schwarzwald|Horben|Oberried||?|47.91|7.90|5332|Alte Bergrennstrecke mit unzähligen Kurven über Freiburg.|Für Motorräder gesperrt: Samstag, Sonntag und Feiertage, von April bis Anfang November.
+DE|notschrei|Notschrei|1121||Schwarzwald|Oberried|Todtnau||?|47.89|7.94|3121
+DE|feldberg|Feldbergpass|1232||Schwarzwald|Titisee|Todtnau||?|47.86|8.03|2121
+DE|wiedenereck|Wiedener Eck|1035||Schwarzwald|Münstertal|Utzenfeld||?|47.845|7.86|4231
+DE|kreuzweg|Kreuzweg|1079||Schwarzwald|Badenweiler|Neuenweg||?|47.81|7.80|3231
+DE|kaelbele|Kälbelescheuer|976||Schwarzwald|Münstertal|Badenweiler||?|47.835|7.77|3431
+DE|kandel|Kandel|1241||Schwarzwald|Waldkirch|St. Peter Schwarzwald||?|48.063|8.02|4341|Steil von Waldkirch hinauf, oben weiter Blick über den Schwarzwald.
+DE|aeule|Äulemer Kreuz|1138||Schwarzwald|Schluchsee|St. Blasien||?|47.83|8.11|2221
+DE|hochstrasse|Schwarzwaldhochstrasse|1044||Schwarzwald|Baden-Baden|Freudenstadt||?|48.58|8.22|2121|Panoramastrasse auf dem Kamm des Nordschwarzwalds.
+DE|lochen|Lochenpass|884||Schwäbische Alb|Balingen|Tieringen||?|48.23|8.85|3231
+IT|stelvio|Stilfser Joch|2758||Südtirol|Prad am Stilfser Joch|Bormio||11-5|46.528|10.453|5444|Der berühmteste Pass der Ostalpen, mit 48 Kehren auf der Südtiroler Seite.
+IT|gavia|Passo Gavia|2621||Lombardei|Santa Caterina Valfurva|Ponte di Legno|14|10-6|46.344|10.488|4545|Schmal, wild und ausgesetzt, vor allem Richtung Ponte di Legno.
+IT|mortirolo|Passo del Mortirolo|1896||Lombardei|Grosio|Monno|14|11-5|46.248|10.299|4552|Sehr steil und eng, durch dichten Wald.
+IT|foscagno|Passo del Foscagno|2291||Lombardei|Valdidentro|Livigno|11||46.496|10.208|3232
+IT|eira|Passo d'Eira|2208||Lombardei|Trepalle|Livigno|15||46.538|10.166|2141
+IT|sanmarco|Passo San Marco|1985||Lombardei|Morbegno|Piazza Brembana|11|11-5|46.039|9.629|4333|Lange Auffahrt aus dem Veltlin mit viel Aussicht.
+IT|vivione|Passo del Vivione|1828||Lombardei|Malonno|Schilpario|11|?|46.038|10.203|4543|Einspurig und einsam. Langsam fahren und Ausweichstellen nutzen.
+IT|crocedomini|Passo Crocedomini|1895||Lombardei|Breno|Bagolino||?|45.92|10.41|4433
+IT|tonale|Passo del Tonale|1883||Lombardei|Ponte di Legno|Vermiglio|9||46.258|10.581|2131
+IT|aprica|Passo dell'Aprica|1176||Lombardei|Edolo|Tresenda||?|46.15|10.15|2121
+IT|presolana|Passo della Presolana|1297||Lombardei|Clusone|Dezzo di Scalve||?|45.93|10.10|3231
+IT|jaufen|Jaufenpass|2094||Südtirol|Sterzing|St. Leonhard in Passeier|10|?|46.840|11.324|4233|Viele Kehren im Wald, oben freier Blick zu den Ötztaler Bergen.
+IT|penser|Penser Joch|2211||Südtirol|Sterzing|Sarnthein|13|11-5|46.819|11.442|3343
+IT|wuerzjoch|Würzjoch|1982||Südtirol|Brixen|St. Martin in Thurn|16|11-5|46.675|11.814|4542|Schmale Strasse direkt unter dem Peitlerkofel.
+IT|groedner|Grödner Joch|2121||Südtirol|Wolkenstein in Gröden|Corvara|10||46.550|11.809|4232|Teil der Sellarunde, in der Hochsaison viel Verkehr.|Eine Verkehrsbeschränkung ab 2027 wurde diskutiert. Informiere dich vor der Fahrt.
+IT|sella|Sellajoch|2218||Südtirol|Wolkenstein in Gröden|Canazei|11||46.507|11.757|4233|Eines der schönsten Dolomitenpanoramen, Teil der Sellarunde.
+IT|pordoi|Pordoijoch|2239||Venetien|Canazei|Arabba|11||46.488|11.813|5233|Kehre an Kehre, Teil der Sellarunde.
+IT|campolongo|Passo Campolongo|1875||Venetien|Corvara|Arabba|9||46.520|11.874|3231|Der sanfteste Pass der Sellarunde.
+IT|valparola|Valparolapass|2192||Venetien|St. Kassian Abtei|Passo Falzarego|10||46.533|11.983|3232
+IT|falzarego|Passo Falzarego|2105||Venetien|Cortina d'Ampezzo|Arabba|8||46.519|12.009|3222|Flüssige Kurven unter dem Lagazuoi.
+IT|giau|Passo Giau|2233||Venetien|Cortina d'Ampezzo|Selva di Cadore|11||46.484|12.052|5343|Viele enge Kehren und ein grossartiger Rundblick.
+IT|fedaia|Passo Fedaia|2057||Venetien|Canazei|Caprile|16||46.457|11.880|3243|Am Stausee unter der Marmolata entlang.
+IT|trecroci|Passo Tre Croci|1805||Venetien|Cortina d'Ampezzo|Misurina|11||46.556|12.205|2231
+IT|staulanza|Forcella Staulanza|1773||Venetien|Selva di Cadore|Val di Zoldo|11||46.421|12.106|3232
+IT|duran|Passo Duran|1601||Venetien|Agordo|Val di Zoldo|15||46.325|12.096|4442
+IT|ciampigotto|Passo Ciampigotto|1790||Venetien|Laggio di Cadore|Sappada|12||46.488|12.579|3432
+IT|kreuzberg|Kreuzbergpass|1636||Südtirol|Sexten|Padola||?|46.655|12.42|2121
+IT|sanboldo|Passo San Boldo|706||Venetien|Trichiana|Tovena||?|46.005|12.17|5442|Kehren in Tunnels, übereinander in den Fels gebaut.
+IT|grappa|Monte Grappa|1745||Venetien|Romano d'Ezzelino|Seren del Grappa||?|45.873|11.80|4333|Aussichtsberg über der Ebene, mit grossem Kriegerdenkmal.
+IT|furkel|Furkelpass|1759||Südtirol|St. Vigil in Enneberg|Olang|12||46.740|11.999|3331
+IT|karer|Karerpass|1753||Südtirol|Welschnofen|Vigo di Fassa|11||46.404|11.609|2131|Vorbei am Karersee unter dem Latemar.
+IT|niger|Nigerpass|1688||Südtirol|Tiers|Karersee|17||46.456|11.586|3352
+IT|lavaze|Lavazèjoch|1808||Trentino|Cavalese|Deutschnofen|12||46.354|11.493|2231
+IT|mendel|Mendelpass|1363||Südtirol|Kaltern|Ruffré|12||46.422|11.200|4233|Aus den Rebbergen steil dem Fels entlang hinauf.
+IT|gampen|Gampenpass|1518||Südtirol|Lana|Fondo||?|46.52|11.10|3221
+IT|rolle|Passo Rolle|1970||Trentino|Predazzo|San Martino di Castrozza||?|46.296|11.787|4232|Direkt unter den Zacken der Pala.
+IT|valles|Passo Valles|2033||Trentino|Predazzo|Falcade|15||46.339|11.801|3242
+IT|pellegrino|Passo San Pellegrino|1918||Trentino|Moena|Falcade|14||46.378|11.768|2131
+IT|manghen|Passo Manghen|2047||Trentino|Molina di Fiemme|Borgo Valsugana|11|?|46.175|11.439|4543|Lang, schmal und wenig befahren.
+IT|brocon|Passo Brocon|1616||Trentino|Castello Tesino|Canal San Bovo||?|46.12|11.69|3332
+IT|carlomagno|Campo Carlo Magno|1682||Trentino|Madonna di Campiglio|Dimaro|12||46.243|10.840|2131
+IT|zoncolan|Monte Zoncolan|1729||Friaul|Ovaro|Sutrio||?|46.50|12.93|4553|Extrem steil, vor allem von Ovaro her.
+IT|nevea|Sella Nevea|1187||Friaul|Chiusaforte|Tarvisio||?|46.39|13.48|2221
+IT|sestriere|Colle del Sestriere|2033||Piemont|Cesana Torinese|Fenestrelle|9||44.957|6.879|2121
+IT|finestre|Colle delle Finestre|2176||Piemont|Susa|Fenestrelle||?|45.07|7.05|5543|Sehr viele Kehren aus dem Susatal.|Der obere Teil auf der Seite von Susa ist nicht asphaltiert. Für Strassenreifen und Sportler ungeeignet.
+IT|sampeyre|Colle di Sampeyre|2284||Piemont|Sampeyre|Stroppo|12|11-5|44.551|7.119|4543
+IT|fauniera|Colle Fauniera|2481||Piemont|Pradleves|Demonte|11|11-5|44.386|7.122|4544|Einspurige Hochgebirgsstrasse, einsam und wild.
+IT|nivolet|Colle del Nivolet|2612||Piemont|Ceresole Reale||10|11-5|45.479|7.142|4434|Sackgasse an Stauseen vorbei ins Hochgebirge.|Die Strasse führt nicht über den Pass, du fährst gleich zurück.
+IT|sancarlo|Colle San Carlo|1971||Aostatal|Morgex|La Thuile|12|11-5|45.742|6.992|4342
+AT|glockner|Grossglockner-Hochalpenstrasse|2504||Salzburg|Bruck an der Grossglocknerstrasse|Heiligenblut||11-4|47.083|12.843|4243|Österreichs bekannteste Hochgebirgsstrasse, breit und aussichtsreich.||M
+AT|timmels|Timmelsjoch|2474||Tirol|Obergurgl|St. Leonhard in Passeier (I)|11|11-5|46.905|11.098|4334|Auf der Tiroler Seite breit, auf der Südtiroler Seite schmal mit alten Tunnels.||M
+AT|silvretta|Silvretta-Hochalpenstrasse|2032||Vorarlberg|Partenen|Galtür||11-5|46.918|10.092|5333|Viele Kehren zu den Stauseen auf der Bielerhöhe.||M
+AT|nockalm|Nockalmstrasse|2049||Kärnten|Innerkrems|Ebene Reichenau||11-4|46.936|13.759|4232|Sanfte Bergkuppen und viele gut ausgebaute Kehren.||M
+AT|staller|Staller Sattel|2052||Tirol|St. Jakob in Defereggen|Antholz (I)|13|11-5|46.888|12.199|3443|Ruhiger Pass mit See an der Grenze.|Die Südtiroler Seite ist einspurig und wird abwechselnd nur in eine Richtung freigegeben. Rechne mit Wartezeit.
+AT|kuehtai|Kühtaisattel|2017||Tirol|Oetz|Sellrain||?|47.216|11.030|3342
+AT|hahntenn|Hahntennjoch|1894||Tirol|Imst|Elmen||11-5|47.287|10.653|4444|Wild und steinig, bei Regen steinschlaggefährdet.|Von Mitte April bis Oktober verboten für Motorräder mit mehr als 95 dB Standgeräusch. Der Wert steht im Fahrzeugausweis.
+AT|namlos|Namlosstrasse|1359||Tirol|Bichlbach|Stanzach||?|47.36|10.67|3433|Kurvige Nebenstrecke durch ein abgelegenes Tal.|Von Mitte April bis Oktober verboten für Motorräder mit mehr als 95 dB Standgeräusch. Der Wert steht im Fahrzeugausweis.
+AT|gaicht|Gaichtpass|1093||Tirol|Weissenbach am Lech|Tannheim||?|47.450|10.617|3121||Von Mitte April bis Oktober verboten für Motorräder mit mehr als 95 dB Standgeräusch. Der Wert steht im Fahrzeugausweis.
+AT|fern|Fernpass|1215||Tirol|Nassereith|Ehrwald||?|47.363|10.831|2121|Hauptverbindung nach Tirol, sehr viel Verkehr.
+AT|piller|Pillerhöhe|1559||Tirol|Fliess|Wenns||?|47.118|10.667|3332|Kleine Strasse mit Tiefblick ins Inntal.
+AT|arlberg|Arlbergpass|1793||Tirol|St. Anton am Arlberg|Stuben am Arlberg||?|47.131|10.211|2121
+AT|brenner|Brennerpass|1370||Tirol|Gries am Brenner|Sterzing (I)||?|47.003|11.508|1111
+AT|flexen|Flexenpass|1773||Vorarlberg|Stuben am Arlberg|Lech|9||47.158|10.165|3222|Durch Galerien hoch über dem Tal.
+AT|hochtannberg|Hochtannbergpass|1675||Vorarlberg|Warth|Schröcken||12-3|47.270|10.131|3232
+AT|faschina|Faschinajoch|1486||Vorarlberg|Damüls|Fontanella||?|47.272|9.908|3231
+AT|furkajoch|Furkajoch|1759||Vorarlberg|Laterns|Damüls||?|47.267|9.833|4443|Schmal und kurvig, mit weitem Blick.
+AT|losen|Losenpass|1139||Vorarlberg|Dornbirn|Schwarzenberg||?|47.423|9.809|3221
+AT|gerlos|Gerlospass|1531||Salzburg|Zell am Ziller|Krimml||?|47.243|12.110|3231|Mit Blick auf die Krimmler Wasserfälle.|Die ausgebaute Gerlos-Alpenstrasse kostet Maut.
+AT|thurn|Pass Thurn|1274||Salzburg|Kitzbühel|Mittersill||?|47.308|12.409|2121
+AT|filzen|Filzensattel|1291||Salzburg|Dienten|Maria Alm||?|47.397|13.001|2231
+AT|dienten|Dientner Sattel|1342||Salzburg|Mühlbach am Hochkönig|Dienten||?|47.391|13.056|3231|Am Fuss des Hochkönigs.
+AT|tauern|Radstädter Tauernpass|1738||Salzburg|Radstadt|Mauterndorf|12|?|47.248|13.559|2131
+AT|katschberg|Katschberg|1641||Salzburg|St. Michael im Lungau|Rennweg||?|47.059|13.616|2141
+AT|postalm|Postalmstrasse|1304||Salzburg|Abtenau|Strobl||?|47.626|13.415|3231|Panoramastrasse über eine grosse Alm.||M
+AT|iselsberg|Iselsberg|1209||Tirol|Lienz|Winklern||?|46.848|12.853|3121
+AT|gailberg|Gailbergsattel|981||Kärnten|Oberdrauburg|Kötschach-Mauthen||?|46.717|12.967|4121
+AT|ploecken|Plöckenpass|1357||Kärnten|Kötschach-Mauthen|Timau (I)|13|?|46.603|12.945|4333|Enge Kehren und Tunnels auf der italienischen Seite.|War in den letzten Jahren wegen Felssturz zeitweise gesperrt. Prüfe vorher den Zustand.
+AT|nassfeld|Nassfeldpass|1530||Kärnten|Tröpolach|Pontebba (I)||?|46.560|13.276|4333
+AT|turrach|Turracher Höhe|1795||Kärnten|Predlitz|Reichenau Kärnten||?|46.914|13.875|2141
+AT|villacher|Villacher Alpenstrasse|1732||Kärnten|Villach|Rosstratte||?|46.60|13.70|3232|Aussichtsstrasse auf den Dobratsch, eine Sackgasse.||M
+AT|loibl|Loiblpass|1368||Kärnten|Ferlach|Tržič (SLO)||?|46.438|14.255|3231
+AT|soelk|Sölkpass|1788||Steiermark|Gröbming|Murau||11-5|47.277|14.084|3433|Ruhige, schmale Strasse über die Niederen Tauern.
+AT|triebener|Triebener Tauern|1274||Steiermark|Trieben|Möderbrugg||?|47.433|14.479|2131
+AT|gaberl|Gaberl|1547||Steiermark|Köflach|Weisskirchen Steiermark||?|47.108|14.917|3231
+AT|praebichl|Präbichl|1226||Steiermark|Vordernberg|Eisenerz||?|47.524|14.948|2131|Am Erzberg vorbei.
+AT|seeberg|Steirischer Seeberg|1246||Steiermark|Gusswerk|Aflenz||?|47.626|15.283|3231
+AT|soboth|Soboth|1347||Steiermark|Lavamünd|Eibiswald||?|46.668|15.010|4231|Bei Töfffahrern beliebt, gut ausgebaut und kurvenreich.
+AT|weinebene|Weinebene|1668||Steiermark|Wolfsberg|Deutschlandsberg||?|46.840|15.016|3231
+FR|iseran|Col de l'Iseran|2764||Savoyen|Val-d'Isère|Bonneval-sur-Arc|12|11-5|45.417|7.031|3334|Einer der höchsten asphaltierten Alpenpässe, rau und einsam.
+FR|galibier|Col du Galibier|2642||Savoyen|Valloire|Le Monêtier-les-Bains||11-5|45.064|6.408|4344|Klassiker der Tour de France mit grossem Panorama.
+FR|telegraphe|Col du Télégraphe|1566||Savoyen|Saint-Michel-de-Maurienne|Valloire||?|45.203|6.445|4231|Fast immer in Kombination mit dem Galibier.
+FR|madeleine|Col de la Madeleine|2001||Savoyen|La Chambre|Notre-Dame-de-Briançon||11-5|45.435|6.376|4342
+FR|croixdefer|Col de la Croix de Fer|2067||Savoyen|Allemond|Saint-Jean-de-Maurienne||11-5|45.227|6.203|4343|Stauseen, Schluchten und weite Alpweiden.
+FR|glandon|Col du Glandon|1924||Savoyen|La Chambre|Allemond||11-5|45.240|6.176|4342
+FR|montcenis|Col du Mont-Cenis|2083||Savoyen|Lanslebourg|Susa (I)||11-5|45.260|6.901|3232|Oben an einem grossen Stausee entlang.
+FR|kleinbernhard|Kleiner St. Bernhard|2188||Savoyen|Séez|La Thuile (I)|9|11-5|45.680|6.889|4222|Viele sanfte Kehren mit Blick zum Montblanc-Massiv.
+FR|roselend|Cormet de Roselend|1968||Savoyen|Beaufort-sur-Doron|Bourg-Saint-Maurice||11-5|45.691|6.691|4333|Türkisblauer Stausee und schmale, schöne Kurven.
+FR|saisies|Col des Saisies|1650||Savoyen|Notre-Dame-de-Bellecombe|Beaufort-sur-Doron||?|45.757|6.537|3231
+FR|aravis|Col des Aravis|1486||Savoyen|La Clusaz|Flumet||?|45.872|6.465|3231
+FR|colombiere|Col de la Colombière|1613||Savoyen|Le Grand-Bornand|Cluses||11-5|45.992|6.476|3342
+FR|jouxplane|Col de Joux Plane|1712||Savoyen|Samoëns|Morzine||11-5|46.128|6.706|4442|Schmal und steil, oben Sicht auf den Montblanc.
+FR|jouxverte|Col de la Joux Verte|1760||Savoyen|Montriond|Avoriaz||11-5|46.187|6.77|4342
+FR|ramaz|Col de la Ramaz|1619||Savoyen|Mieussy|Taninges||?|46.163|6.58|4343
+FR|granier|Col du Granier|1134||Isère und Chartreuse|Chambéry|Saint-Pierre-d'Entremont||?|45.47|5.91|3232
+FR|cucheron|Col du Cucheron|1140||Isère und Chartreuse|Saint-Pierre-de-Chartreuse|Saint-Pierre-d'Entremont||?|45.37|5.83|3331
+FR|sarenne|Col de Sarenne|1999||Isère und Chartreuse|L'Alpe d'Huez|Mizoën||11-5|45.09|6.13|4544|Einspurig, rau und abgelegen hinter Alpe d'Huez.
+FR|ornon|Col d'Ornon|1371||Isère und Chartreuse|Le Bourg-d'Oisans|Entraigues||?|45.03|5.97|2332
+FR|lautaret|Col du Lautaret|2058||Südliche Alpen|Le Bourg-d'Oisans|Briançon||?|45.035|6.405|2122|Breite Strasse mit Blick auf die Gletscher der Meije.
+FR|izoard|Col d'Izoard|2356||Südliche Alpen|Arvieux|Briançon|12|10-6|44.820|6.735|4343|Mondlandschaft aus Fels und Geröll bei der Casse Déserte.
+FR|granon|Col de Granon|2413||Südliche Alpen|Saint-Chaffrey|||11-5|44.963|6.61|4554|Steile Sackgasse hoch über Briançon.|Die Strasse endet oben, du fährst gleich zurück.
+FR|agnel|Col Agnel|2744||Südliche Alpen|Molines-en-Queyras|Pontechianale (I)|14|11-5|44.685|6.979|4353|Hoher Grenzpass, auf der italienischen Seite sehr steil.
+FR|montgenevre|Col de Montgenèvre|1854||Südliche Alpen|Briançon|Cesana Torinese (I)||?|44.931|6.723|3121
+FR|echelle|Col de l'Échelle|1762||Südliche Alpen|Névache|Bardonecchia (I)||11-5|45.03|6.65|4433
+FR|vars|Col de Vars|2109||Südliche Alpen|Guillestre|Saint-Paul-sur-Ubaye||?|44.539|6.703|3232
+FR|larche|Col de Larche|1991||Südliche Alpen|Jausiers|Argentera (I)|7||44.422|6.899|3121
+FR|bonette|Col de la Bonette|2715||Südliche Alpen|Jausiers|Saint-Étienne-de-Tinée|12|11-5|44.327|6.807|4344|Eine der höchsten Strassen der Alpen, oben kahl und weit.
+FR|allos|Col d'Allos|2250||Südliche Alpen|Barcelonnette|Allos||11-5|44.298|6.594|4544|Schmal und stark ausgesetzt über der Schlucht.
+FR|cayolle|Col de la Cayolle|2327||Südliche Alpen|Barcelonnette|Guillaumes|11|11-5|44.259|6.744|4443|Einsam, grün und kurvenreich am Nationalpark Mercantour.
+FR|champs|Col des Champs|2087||Südliche Alpen|Colmars|Saint-Martin-d'Entraunes||11-5|44.176|6.70|4433
+FR|lombarde|Col de la Lombarde|2350||Südliche Alpen|Isola|Vinadio (I)|9|11-5|44.203|7.150|5443|Kehren ohne Ende auf der italienischen Seite.
+FR|noyer|Col du Noyer|1664||Südliche Alpen|Saint-Étienne-en-Dévoluy|Le Noyer||11-5|44.69|5.99|4443
+FR|rousset|Col de Rousset|1254||Südliche Alpen|Die|Vassieux-en-Vercors||?|44.84|5.41|4232|Schön gebaute Kehren vom warmen Süden ins Vercors.
+FR|couillole|Col de la Couillole|1678||Südliche Alpen|Saint-Sauveur-sur-Tinée|Beuil||?|44.09|7.01|4443
+FR|stmartin|Col Saint-Martin|1500||Südliche Alpen|Saint-Martin-Vésubie|Saint-Sauveur-sur-Tinée||?|44.07|7.21|3231
+FR|turini|Col de Turini|1607||Südliche Alpen|La Bollène-Vésubie|Sospel||?|43.978|7.392|5443|Berühmt durch die Rallye Monte Carlo, Kehre an Kehre.
+FR|ventoux|Mont Ventoux|1909||Provence|Bédoin|Malaucène||11-4|44.174|5.279|3243|Kahler weisser Gipfel, oft sehr windig.
+FR|faucille|Col de la Faucille|1323||Französischer Jura|Gex|Les Rousses||?|46.37|6.02|3131|Mit Blick auf den Genfersee und den Montblanc.
+FR|colombier|Grand Colombier|1501||Französischer Jura|Culoz|Artemare||?|45.90|5.76|5453|Extrem steile Strasse hoch über der Rhone.
+FR|schlucht|Col de la Schlucht|1139||Vogesen|Munster|Gérardmer||?|48.063|7.022|3121|Liegt an der Vogesenkammstrasse.
+FR|grandballon|Grand Ballon|1343||Vogesen|Cernay|Le Markstein||11-4|47.90|7.10|3231|Höchster Punkt der Route des Crêtes.
+FR|ballondalsace|Ballon d'Alsace|1247||Vogesen|Giromagny|Saint-Maurice-sur-Moselle||?|47.823|6.845|4231
+FR|bonhomme|Col du Bonhomme|949||Vogesen|Kaysersberg|Saint-Dié-des-Vosges||?|48.16|7.08|2121
+FR|platzerwasel|Col du Platzerwasel|1193||Vogesen|Munster|Le Markstein||?|47.98|7.04|3331
+DE|torfhaus|Torfhaus|807||Harz|Bad Harzburg|Braunlage||?|51.80|10.54|2121|Schnelle Strecke durch den Harz mit Blick zum Brocken.
+DE|sonnenberg|Sonnenberg|815||Harz|Sankt Andreasberg|Altenau||?|51.76|10.52|2121
+DE|hahnenklee|Hahnenklee|550||Harz|Goslar|Clausthal-Zellerfeld||?|51.86|10.35|3121
+DE|sieber|Siebertal|520||Harz|Herzberg am Harz|Sankt Andreasberg||?|51.69|10.45|3221|Ruhige Kurven dem Fluss entlang.
+DE|okertal|Okertal|415||Harz|Oker Goslar|Altenau||?|51.85|10.46|4222|Kurven zwischen Felsen, danach am Stausee entlang.
+DE|ravensberg|Ravensberg|659||Harz|Bad Sachsa|||?|51.62|10.53|3331||Die Strasse endet auf dem Berg, du fährst gleich zurück.
+DE|feldbergtaunus|Grosser Feldberg im Taunus|878||Taunus|Oberursel|Schmitten||?|50.23|8.46|3121|Der Hausberg für Töfffahrer rund um Frankfurt.|Rund um den Feldberg gab es an einzelnen Wochenenden Fahrverbote für Motorräder. Prüfe den aktuellen Stand vor der Fahrt.
+DE|wispertal|Wispertal|484||Taunus|Lorch am Rhein|Bad Schwalbach||?|50.10|7.93|4221|Sehr beliebte Kurvenstrecke vom Rhein in den Taunus.
+DE|bretterschachten|Bretterschachten|1120||Bayerischer Wald|Bodenmais|Bayerisch Eisenstein||?|49.09|13.09|3221
+DE|scheiben|Scheibensattel|1050||Bayerischer Wald|Lohberg|Bayerisch Eisenstein||?|49.14|13.14|3231
+DE|arbersee|Grosser Arbersee|935||Bayerischer Wald|Bodenmais|Regenhütte||?|49.10|13.16|3221`;
+const LAND={CH:'Schweiz',DE:'Deutschland',IT:'Italien',AT:'Österreich',FR:'Frankreich'};
+const BASE=RAW.split('\n').map(l=>{const a=l.split('|');return{land:'CH',id:a[0],name:a[1],h:+a[2],kt:a[3],reg:a[4],from:a[5],to:a[6],grad:a[7],shut:a[8]?a[8].split('-').map(Number):null,lat:+a[9],lon:+a[10],d:a[11].split(',').map(Number),txt:a[12],note:a[13]||''}}).concat(RAW2.split('\n').map(l=>{const a=l.split('|');return{land:a[0],id:a[1],name:a[2],h:+a[3],kt:a[4],reg:a[5],from:a[6],to:a[7],grad:a[8],unk:a[9]==='?',shut:/^\d/.test(a[9])?a[9].split('-').map(Number):null,lat:+a[10],lon:+a[11],d:[...a[12]].map(Number),txt:a[13]||'',note:a[14]||'',maut:a[15]==='M'}}));
+const TOWN=`Zürich|47.377|8.541
+Winterthur|47.499|8.724
+Bern|46.948|7.447
+Thun|46.758|7.628
+Interlaken|46.686|7.863
+Biel|47.137|7.247
+Langenthal|47.215|7.787
+Burgdorf|47.059|7.628
+Basel|47.559|7.588
+Liestal|47.484|7.734
+Luzern|47.050|8.309
+Sursee|47.171|8.111
+Zug|47.166|8.515
+Schwyz|47.021|8.653
+Altdorf|46.880|8.644
+Stans|46.958|8.366
+Sarnen|46.896|8.246
+Glarus|47.040|9.068
+Aarau|47.391|8.044
+Baden|47.473|8.306
+Olten|47.350|7.904
+Solothurn|47.208|7.537
+Schaffhausen|47.697|8.635
+Frauenfeld|47.557|8.898
+Kreuzlingen|47.650|9.175
+St. Gallen|47.424|9.377
+Wil SG|47.462|9.045
+Rapperswil|47.226|8.822
+Herisau|47.386|9.279
+Appenzell|47.331|9.409
+Buchs SG|47.168|9.478
+Sargans|47.049|9.441
+Chur|46.850|9.532
+Davos|46.803|9.836
+St. Moritz|46.498|9.839
+Bellinzona|46.195|9.024
+Locarno|46.170|8.795
+Lugano|46.004|8.951
+Brig|46.317|7.988
+Visp|46.294|7.882
+Sion|46.233|7.361
+Martigny|46.103|7.073
+Freiburg im Üechtland|46.806|7.162
+Bulle|46.618|7.057
+Neuchâtel|46.992|6.931
+La Chaux-de-Fonds|47.104|6.826
+Yverdon|46.779|6.641
+Lausanne|46.520|6.633
+Montreux|46.432|6.911
+Nyon|46.383|6.239
+Genf|46.204|6.143
+Delémont|47.365|7.345
+Vaduz|47.141|9.521
+Berlin|52.520|13.405
+Hamburg|53.551|9.994
+Bremen|53.079|8.802
+Hannover|52.376|9.732
+Braunschweig|52.269|10.521
+Goslar|51.906|10.429
+Göttingen|51.541|9.916
+Kassel|51.313|9.480
+Dortmund|51.514|7.465
+Düsseldorf|51.227|6.774
+Köln|50.938|6.960
+Koblenz|50.357|7.589
+Frankfurt|50.110|8.682
+Mainz|49.993|8.247
+Saarbrücken|49.234|6.996
+Mannheim|49.488|8.466
+Karlsruhe|49.007|8.404
+Stuttgart|48.776|9.183
+Ulm|48.401|9.988
+Tübingen|48.522|9.052
+Offenburg|48.473|7.944
+Freiburg im Breisgau|47.999|7.842
+Lörrach|47.616|7.661
+Villingen-Schwenningen|48.062|8.494
+Konstanz|47.663|9.175
+Friedrichshafen|47.654|9.479
+Ravensburg|47.782|9.611
+Kempten|47.726|10.314
+Füssen|47.571|10.701
+Garmisch-Partenkirchen|47.492|11.096
+München|48.137|11.576
+Augsburg|48.371|10.898
+Rosenheim|47.856|12.129
+Berchtesgaden|47.630|13.001
+Regensburg|49.013|12.102
+Passau|48.567|13.432
+Nürnberg|49.452|11.077
+Würzburg|49.792|9.953
+Leipzig|51.340|12.373
+Dresden|51.050|13.737
+Erfurt|50.985|11.030
+Rostock|54.092|12.099
+Bregenz|47.503|9.747
+Feldkirch|47.238|9.598
+Bludenz|47.155|9.822
+Landeck|47.140|10.566
+Imst|47.245|10.740
+Innsbruck|47.269|11.404
+Kitzbühel|47.446|12.392
+Lienz|46.830|12.769
+Salzburg|47.809|13.055
+Zell am See|47.325|12.797
+Bischofshofen|47.417|13.219
+Villach|46.614|13.846
+Klagenfurt|46.624|14.306
+Spittal an der Drau|46.799|13.496
+Graz|47.071|15.440
+Leoben|47.382|15.094
+Liezen|47.568|14.242
+Linz|48.306|14.286
+Wien|48.208|16.373
+St. Pölten|48.204|15.623
+Mailand|45.464|9.190
+Como|45.808|9.085
+Bergamo|45.695|9.670
+Brescia|45.541|10.212
+Sondrio|46.170|9.871
+Bormio|46.467|10.371
+Bozen|46.498|11.355
+Meran|46.669|11.160
+Brixen|46.716|11.657
+Bruneck|46.796|11.936
+Cortina d'Ampezzo|46.540|12.136
+Canazei|46.476|11.771
+Trento|46.070|11.121
+Riva del Garda|45.886|10.841
+Verona|45.438|10.992
+Vicenza|45.546|11.535
+Belluno|46.142|12.217
+Venedig|45.440|12.316
+Udine|46.064|13.236
+Triest|45.650|13.777
+Turin|45.070|7.687
+Aosta|45.737|7.320
+Domodossola|46.117|8.292
+Cuneo|44.390|7.548
+Susa|45.138|7.048
+Genua|44.406|8.946
+Bologna|44.494|11.343
+Florenz|43.770|11.256
+Rom|41.903|12.496
+Neapel|40.852|14.268
+Paris|48.857|2.352
+Lyon|45.764|4.836
+Grenoble|45.188|5.724
+Chambéry|45.565|5.918
+Annecy|45.899|6.129
+Albertville|45.676|6.393
+Bourg-Saint-Maurice|45.618|6.769
+Chamonix|45.924|6.869
+Briançon|44.899|6.643
+Gap|44.560|6.079
+Barcelonnette|44.387|6.652
+Digne-les-Bains|44.092|6.236
+Nizza|43.710|7.262
+Marseille|43.296|5.370
+Avignon|43.949|4.806
+Strassburg|48.573|7.752
+Colmar|48.079|7.358
+Mulhouse|47.750|7.336
+Belfort|47.638|6.863
+Besançon|47.238|6.024
+Dijon|47.322|5.041
+Toulouse|43.605|1.444
+Bordeaux|44.838|-0.579`.split('\n').map(l=>{const a=l.split('|');return{name:a[0],lat:+a[1],lon:+a[2]}});
+const MON=['Jan','Feb','März','Apr','Mai','Juni','Juli','Aug','Sept','Okt','Nov','Dez'],DIM=['Enge Kehren','Schmale Strasse','Steilheit','Ausgesetzt'],SVC=['Öl','Kette','Reifen','Bremsen','Grosser Service','Batterie','Anderes'];
+// Marke|Modell|cm³|PS|Tank l|kg (t = trocken). Hubraum, PS und Gewicht: Datenbanken und Tests, Stand Dezember 2026. Fehlende Werte bleiben leer
+const BIKES=`Zontes|703 RR (2025)|699|95|16|202
+Zontes|703 RR (ab 2026)|699|95|16|196
+Zontes|703 R|699|95||196
+Zontes|703 F|699|95|22|236
+Zontes|703 T|699|95||206
+Zontes|368 G ADV|368|39|17.5|186t
+Zontes|368 E|368|39||193
+Yamaha|MT-07|689|73|14|183
+Yamaha|MT-09|890|119|14|193
+Yamaha|MT-09 Y-AMT|890|119|14|196
+Yamaha|MT-10|998|166|17|212
+Yamaha|XSR700|689|75|14|186
+Yamaha|XSR900|890|119||193
+Yamaha|YZF-R3|321|42|14|169
+Yamaha|YZF-R7|689|73|14|189
+Yamaha|YZF-R9|890|119|14|195
+Yamaha|YZF-R1|998|200|17|201
+Yamaha|Ténéré 700|689|73|16|208
+Yamaha|Ténéré 700 World Raid|689|73|23|220
+Yamaha|Tracer 7|689|73||203
+Yamaha|Tracer 9|890|119|19|219
+Yamaha|Tracer 9 GT|890|119|19|227
+Yamaha|Niken GT|890|115|18|270
+Honda|CB500 Hornet|471|48|17.1|191
+Honda|CB650R|649|95|15.4|205
+Honda|CB750 Hornet|755|92|15.2|190
+Honda|CB1000 Hornet|1000|152|17|211
+Honda|CB1000F|1000|124|16|214
+Honda|CBR500R|471|48|17.1|191
+Honda|CBR600RR|599|121|18|193
+Honda|CBR650R|649|95|15.4|209
+Honda|CBR1000RR-R Fireblade|1000|218|16.5|200
+Honda|XL750 Transalp|755|92|16.9|210
+Honda|CRF1100L Africa Twin|1084|102|18.8|231
+Honda|NT1100|1084|102|20.4|238
+Honda|NC750X DCT|745|59|14.1|226
+Honda|CMX500 Rebel|471|46|11.2|193
+Honda|CMX1100 Rebel DCT|1084|88|13.6|236
+Honda|GL1800 Gold Wing|1833|127|21|373
+Honda|GB350S|348|21|15|178
+Honda|CRF300L|286|27|7.8|142
+Kawasaki|Z500|451|45|14|167
+Kawasaki|Z650|649|68|15|190
+Kawasaki|Z650RS|649|68|12|187
+Kawasaki|Z900|948|124|17|213
+Kawasaki|Z1100|1099|136|17|221
+Kawasaki|Z H2|998|200|19|239
+Kawasaki|Ninja 500|451|45|14|170
+Kawasaki|Ninja 650|649|68|15|193
+Kawasaki|Ninja ZX-4RR|399|77|15|188
+Kawasaki|Ninja ZX-6R|636|124|17|198
+Kawasaki|Ninja ZX-10R|998|203|17|192t
+Kawasaki|Ninja 1100SX|1099|136|19|235
+Kawasaki|Versys 650|649|67|21|219
+Kawasaki|Versys 1100|1099|135|21|255
+Kawasaki|Vulcan S|649|61|14|229
+Kawasaki|Eliminator 500|451|45|13|176
+Suzuki|SV650|645|73|14.5|200
+Suzuki|GSX-8S|776|83|14|202
+Suzuki|GSX-8R|776|83|14|205
+Suzuki|GSX-S1000|999|152|19|214
+Suzuki|GSX-S1000GT|999|152|19|226
+Suzuki|GSX-S1000GX|999|152|19|232
+Suzuki|GSX-R1000R|999|195|16|203
+Suzuki|Hayabusa|1340|190|20|264
+Suzuki|V-Strom 650XT|645|71|20|216
+Suzuki|V-Strom 800|776|84|20|223
+Suzuki|V-Strom 800DE|776|84|20|230
+Suzuki|V-Strom 1050DE|1037|106|20|252
+BMW|G 310 R|313|34|11|164
+BMW|F 450 GS|420|48|14|178
+BMW|F 800 GS|895|87|15|227
+BMW|F 900 GS|895|105|14.5|219
+BMW|F 900 R|895|105||208
+BMW|F 900 XR|895|105|15.5|216
+BMW|S 1000 R|999|170|16.5|199
+BMW|S 1000 RR|999|210|16.5|198
+BMW|R 1250 R|1254|136|18|239
+BMW|R 1250 RS|1254|136|18|243
+BMW|R 1250 RT|1254|136|25|279
+BMW|R 1300 R|1300|146|17|239
+BMW|R 1300 GS|1300|145|19|237
+BMW|R 1300 GS Adventure|1300|145|30|269
+BMW|R 1300 RT|1300|146|24|281
+BMW|R 12|1170|95|14|227
+BMW|R 18|1802|91|16|345
+BMW|K 1600 GT|1649|160|26.5|343
+KTM|390 Duke|399|45|15|165
+KTM|790 Duke|799|105|14|167t
+KTM|990 Duke R|947|130||190
+KTM|1390 Super Duke R Evo|1350|190|17.5|212
+KTM|390 Adventure R|399|45|14|176
+KTM|690 Enduro R|693|79|13.6|162
+KTM|790 Adventure|799|95|20|217
+KTM|890 Adventure R|889|105|20|215
+KTM|1390 Super Adventure S|1350|173|23|244
+KTM|RC 390|373|43|13.7|164
+KTM|990 RC R|947|130||195
+Ducati|Monster|890|111|14|185
+Ducati|Scrambler Icon|803|73||185
+Ducati|Streetfighter V2|890|120|15|195
+Ducati|Streetfighter V4|1103|214||203
+Ducati|Panigale V2|890|120|15|191
+Ducati|Panigale V4|1103|216|17|203
+Ducati|Multistrada V2|890|116|19|216
+Ducati|Multistrada V4 S|1158|170|22|231
+Ducati|Multistrada V4 Rally|1158|170|30|240
+Ducati|DesertX Rally|937|110|21|225
+Ducati|Hypermotard V2|890|120||190
+Ducati|Diavel V4|1158|168|20|225t
+Triumph|Speed 400|398|40|13|170
+Triumph|Trident 660|660|95|14|195
+Triumph|Trident 800|798|115|14|198
+Triumph|Daytona 660|660|95|14|201
+Triumph|Street Triple 765 R|765|120|15|189
+Triumph|Street Triple 765 RS|765|130|15|191
+Triumph|Tiger Sport 660|660|95||211
+Triumph|Tiger Sport 800|798|115|18.6|214
+Triumph|Tiger 900 GT|888|108|20|219
+Triumph|Tiger 1200 GT Pro|1160|150|20|245
+Triumph|Bonneville Bobber|1200|78|14|251
+Triumph|Rocket 3 Storm R|2458|182|18|317
+Aprilia|RS 457|457|48|13|175
+Aprilia|Tuono 457|457|48||175
+Aprilia|RS 660|659|105|15|183
+Aprilia|Tuareg 660 Rally|659|80|18|199
+Aprilia|Tuono V4 1100 Factory|1077|175|18|209
+Aprilia|RSV4 1100 Factory|1099|220|18|199
+Harley-Davidson|Nightster|975|89|11.7|218
+Harley-Davidson|Sportster S|1252|122|11.8|228
+Harley-Davidson|Street Bob|1923|92|13.2|293
+Harley-Davidson|Low Rider S|1923|116|18.9|304
+Harley-Davidson|Fat Boy|1923|105|18.9|315
+Harley-Davidson|Breakout 117|1923|103|18.9|310
+Harley-Davidson|Street Glide|1923|108|22.7|368
+Harley-Davidson|Pan America 1250 Special|1252|152|21.2|258
+Husqvarna|Vitpilen 401|399|45|13|155t
+Husqvarna|Vitpilen 801|799|95|14|194
+CFMOTO|450SR-S|449|48|14|179
+CFMOTO|450CL-C|449|44|13|181
+CFMOTO|675NK|674|90|15|189
+CFMOTO|675SR-R|674|90|15|195
+CFMOTO|700CL-X Heritage|693|70|13|196
+CFMOTO|800NK Advanced|799|95|15|189
+CFMOTO|800MT-ES|799|91||231
+CFMOTO|1000MT-X|946|113||222
+Royal Enfield|Meteor 350|349|20|15|191
+Royal Enfield|Guerrilla 450|452|40|11|184
+Royal Enfield|Himalayan 450|452|40|17|196
+Royal Enfield|Interceptor 650|648|48|13.7|217
+Moto Guzzi|V7 Sport|853|67|21|220
+Moto Guzzi|V85 Strada|853|80|23|226
+Moto Guzzi|Stelvio|1042|115|21|246
+Moto Guzzi|V100 Mandello|1042|115|17|233
+Indian|Scout Bobber|1250|94|13|246
+Benelli|TRK 502|500|48|20|235
+Benelli|TRK 702 X|698|70|20|235t
+Moto Morini|Seiemmezzo STR|649|61||215
+Voge|DS625X|581|64||206
+Voge|DS900X|895|95|17|238`.split('\n').map(l=>{const a=l.split('|');return{name:a[0]+' '+a[1],ccm:+a[2],ps:+a[3],tank:a[4]?+a[4]:null,kg:parseFloat(a[5])||null,dry:a[5].endsWith('t')}});
+const BORDER='5.96,46.13 5.97,46.21 6.11,46.25 6.12,46.32 6.06,46.41 6.11,46.58 6.43,46.76 6.43,46.93 6.64,47 6.7,47.07 6.86,47.17 7.05,47.33 6.88,47.36 6.99,47.5 7.13,47.5 7.18,47.44 7.33,47.44 7.51,47.5 7.59,47.59 7.8,47.56 8.1,47.56 8.22,47.61 8.42,47.57 8.55,47.63 8.41,47.7 8.46,47.76 8.56,47.8 8.66,47.8 8.8,47.73 8.87,47.66 8.99,47.68 9.18,47.66 9.35,47.6 9.5,47.54 9.65,47.45 9.66,47.38 9.54,47.27 9.48,47.17 9.5,47.06 9.6,47.06 9.88,47 9.88,46.93 10.11,46.85 10.23,46.87 10.39,47 10.47,46.86 10.4,46.64 10.48,46.62 10.46,46.54 10.3,46.55 10.23,46.63 10.1,46.61 10.05,46.45 10.16,46.39 10.17,46.25 10.07,46.22 9.99,46.32 9.72,46.29 9.46,46.38 9.46,46.5 9.28,46.49 9.25,46.42 9.29,46.32 9.25,46.23 9.07,46.1 9.02,46.05 9.08,45.9 9.04,45.83 8.91,45.83 8.79,45.99 8.82,46.07 8.61,46.12 8.46,46.23 8.43,46.46 8.31,46.42 8.14,46.3 8.15,46.18 8.11,46.11 8,46.01 7.88,45.92 7.71,45.94 7.54,45.96 7.39,45.91 7.18,45.86 7.04,45.92 6.88,46.05 6.8,46.13 6.86,46.28 6.8,46.39 6.52,46.46 6.33,46.41 6.24,46.32 6.3,46.25 6.24,46.21 6.14,46.14';
+const LAKES=['6.16,46.22 6.25,46.35 6.5,46.44 6.7,46.44 6.88,46.4','6.66,46.8 7.02,46.96','9.1,47.65 9.35,47.56 9.55,47.51','8.54,47.35 8.67,47.25 8.83,47.21','8.32,47.04 8.47,47 8.6,46.95','7.65,46.73 7.82,46.67','7.9,46.7 8.02,46.74','10.6,45.48 10.68,45.65 10.84,45.86','9.05,45.83 9.24,45.98 9.32,46.14','8.58,45.76 8.65,45.95 8.82,46.16','6.16,45.89 6.23,45.79'];
+// Grenzen und Küste stark vereinfacht
+const POLY={CH:['5.96,46.13 5.97,46.21 6.11,46.25 6.12,46.32 6.06,46.41 6.11,46.58 6.43,46.76 6.43,46.93 6.64,47 6.7,47.07 6.86,47.17 7.05,47.33 6.88,47.36 6.99,47.5 7.13,47.5 7.18,47.44 7.33,47.44 7.51,47.5 7.59,47.59 7.8,47.56 8.1,47.56 8.22,47.61 8.42,47.57 8.55,47.63 8.41,47.7 8.46,47.76 8.56,47.8 8.66,47.8 8.8,47.73 8.87,47.66 8.99,47.68 9.18,47.66 9.35,47.6 9.5,47.54 9.65,47.45 9.66,47.38 9.54,47.27 9.48,47.17 9.5,47.06 9.6,47.06 9.88,47 9.88,46.93 10.11,46.85 10.23,46.87 10.39,47 10.47,46.86 10.4,46.64 10.48,46.62 10.46,46.54 10.3,46.55 10.23,46.63 10.1,46.61 10.05,46.45 10.16,46.39 10.17,46.25 10.07,46.22 9.99,46.32 9.72,46.29 9.46,46.38 9.46,46.5 9.28,46.49 9.25,46.42 9.29,46.32 9.25,46.23 9.07,46.1 9.02,46.05 9.08,45.9 9.04,45.83 8.91,45.83 8.79,45.99 8.82,46.07 8.61,46.12 8.46,46.23 8.43,46.46 8.31,46.42 8.14,46.3 8.15,46.18 8.11,46.11 8,46.01 7.88,45.92 7.71,45.94 7.54,45.96 7.39,45.91 7.18,45.86 7.04,45.92 6.88,46.05 6.8,46.13 6.86,46.28 6.8,46.39 6.52,46.46 6.33,46.41 6.24,46.32 6.3,46.25 6.24,46.21 6.14,46.14'],DE:['8.23,48.97 7.92,49.05 7.45,49.17 7.05,49.12 6.73,49.17 6.55,49.42 6.37,49.47 6.52,49.72 6.32,49.84 6.13,50.13 6.4,50.32 6.2,50.5 6.27,50.63 6.02,50.75 6.08,50.92 5.87,51.05 6.22,51.36 6.22,51.5 5.95,51.82 6.4,51.83 6.72,51.9 6.83,51.98 6.69,52.07 7.06,52.24 7.06,52.38 6.7,52.48 6.75,52.65 7.05,52.64 7.07,52.85 7.21,53.01 7.21,53.24 7,53.33 7.1,53.55 7.9,53.71 8.1,53.5 8.3,53.45 8.32,53.62 8.5,53.55 8.55,53.86 8.9,53.83 9.25,53.87 8.9,53.95 8.85,54.12 8.65,54.3 8.9,54.42 8.65,54.9 9.42,54.83 9.95,54.76 10.03,54.5 10.3,54.44 10.95,54.38 11.08,54.2 10.77,54 11.4,53.93 11.55,54.05 12.1,54.17 12.5,54.47 13,54.43 13.3,54.65 13.65,54.5 13.45,54.2 13.8,54.13 14.22,53.92 14.27,53.7 14.42,53.2 14.15,52.85 14.63,52.58 14.55,52.4 14.72,52.1 14.6,51.82 14.75,51.55 15.03,51.27 14.82,50.87 14.3,51.03 14.25,50.88 13.5,50.65 12.95,50.42 12.5,50.38 12.1,50.32 12.55,49.92 12.4,49.73 12.65,49.45 13.2,49.12 13.84,48.77 13.84,48.77 13.45,48.57 13.43,48.42 12.95,48.21 12.76,48.11 12.99,47.85 12.92,47.72 13.08,47.64 13,47.47 12.76,47.55 12.78,47.66 12.5,47.64 12.44,47.69 12.17,47.7 12.2,47.61 12.05,47.62 11.64,47.59 11.42,47.51 11.25,47.4 10.96,47.4 10.9,47.51 10.75,47.53 10.47,47.57 10.45,47.42 10.26,47.4 10.19,47.28 10.1,47.4 9.96,47.54 9.73,47.58 9.55,47.54 9.5,47.54 9.35,47.6 9.18,47.66 8.99,47.68 8.87,47.66 8.8,47.73 8.66,47.8 8.56,47.8 8.46,47.76 8.41,47.7 8.55,47.63 8.42,47.57 8.22,47.61 8.1,47.56 7.8,47.56 7.59,47.59 7.52,47.72 7.57,48.03 7.8,48.52 8.23,48.97'],IT:['7.53,43.78 7.65,43.97 7.67,44.17 7.35,44.12 7,44.24 6.89,44.36 6.92,44.42 6.85,44.53 6.96,44.65 7.06,44.69 7.02,44.84 6.76,44.91 6.66,45.02 6.63,45.11 6.95,45.17 7.13,45.25 7.18,45.41 7,45.5 7,45.64 6.88,45.68 6.8,45.83 7.04,45.92 7.04,45.92 7.18,45.86 7.39,45.91 7.54,45.96 7.71,45.94 7.88,45.92 8,46.01 8.11,46.11 8.15,46.18 8.14,46.3 8.31,46.42 8.43,46.46 8.46,46.23 8.61,46.12 8.82,46.07 8.79,45.99 8.91,45.83 9.04,45.83 9.08,45.9 9.02,46.05 9.07,46.1 9.25,46.23 9.29,46.32 9.25,46.42 9.28,46.49 9.46,46.5 9.46,46.38 9.72,46.29 9.99,46.32 10.07,46.22 10.17,46.25 10.16,46.39 10.05,46.45 10.1,46.61 10.23,46.63 10.3,46.55 10.46,46.54 10.48,46.62 10.4,46.64 10.47,46.86 10.47,46.86 10.67,46.87 10.77,46.79 11.03,46.77 11.1,46.91 11.51,47 11.75,46.97 12.2,47.09 12.13,46.91 12.38,46.72 12.73,46.64 13.37,46.57 13.71,46.52 13.38,46.3 13.66,46.17 13.48,46.01 13.6,45.81 13.92,45.63 13.72,45.59 13.75,45.7 13.55,45.79 13.1,45.63 12.6,45.52 12.35,45.35 12.3,45.2 12.5,44.95 12.3,44.8 12.25,44.6 12.35,44.25 12.6,44 13.5,43.6 13.75,43.1 14,42.7 14.3,42.4 14.75,42.1 15.2,41.93 15.95,41.95 16.18,41.8 15.9,41.55 16.5,41.25 17.3,40.97 18,40.65 18.5,40.15 18.35,39.8 18,39.95 17.9,40.28 17.2,40.47 16.9,40.4 16.6,40 16.55,39.72 17.15,39.4 17.1,38.95 16.6,38.8 16.57,38.42 16.1,37.95 15.65,37.95 15.65,38.25 15.9,38.5 15.85,38.65 16.2,38.85 16,39.4 15.75,39.95 15.3,40.05 14.95,40.25 14.85,40.63 14.4,40.6 14.2,40.85 13.75,41.22 13.05,41.25 12.55,41.55 12.2,41.8 11.8,42.1 11.1,42.4 10.95,42.75 10.55,42.95 10.5,43.25 10.3,43.55 10.25,43.85 10.1,44.02 9.83,44.06 9.5,44.2 9.25,44.33 8.8,44.42 8.45,44.29 8.25,44.13 8.02,43.88','15.55,38.27 15.1,38.13 14.2,38.03 13.7,38 13.3,38.2 12.75,38.15 12.45,37.9 12.65,37.57 13.3,37.3 14,37.1 14.5,36.75 15.1,36.67 15.3,37.1 15.1,37.5','9.2,41.25 9.6,40.9 9.8,40.5 9.65,40.1 9.6,39.2 9.1,39.2 8.85,38.9 8.4,39.1 8.45,39.8 8.4,40.35 8.15,40.6 8.2,40.95 8.8,40.95'],AT:['9.55,47.54 9.73,47.58 9.96,47.54 10.1,47.4 10.19,47.28 10.26,47.4 10.45,47.42 10.47,47.57 10.75,47.53 10.9,47.51 10.96,47.4 11.25,47.4 11.42,47.51 11.64,47.59 12.05,47.62 12.2,47.61 12.17,47.7 12.44,47.69 12.5,47.64 12.78,47.66 12.76,47.55 13,47.47 13.08,47.64 12.92,47.72 12.99,47.85 12.76,48.11 12.95,48.21 13.43,48.42 13.45,48.57 13.84,48.77 14.05,48.6 14.7,48.58 14.98,48.77 15,49.01 15.5,48.9 16.1,48.75 16.5,48.8 16.95,48.62 16.87,48.38 17.07,48.1 17.16,48 17.09,47.7 16.45,47.7 16.7,47.6 16.43,47.35 16.5,47.05 16.11,46.87 15.65,46.7 15.44,46.64 15,46.62 14.81,46.51 14.59,46.39 14.43,46.44 14.15,46.43 13.71,46.52 13.37,46.57 12.73,46.64 12.38,46.72 12.13,46.91 12.2,47.09 11.75,46.97 11.51,47 11.1,46.91 11.03,46.77 10.77,46.79 10.67,46.87 10.47,46.86 10.47,46.86 10.39,47 10.23,46.87 10.11,46.85 9.88,46.93 9.88,47 9.6,47.06 9.5,47.06 9.48,47.17 9.54,47.27 9.66,47.38 9.65,47.45 9.5,47.54'],FR:['7.53,43.78 7.25,43.69 7.13,43.55 6.9,43.42 6.65,43.18 6.35,43.12 5.93,43.1 5.55,43.18 5.35,43.28 5.05,43.33 4.6,43.35 4.1,43.55 3.5,43.28 3.05,43 3.03,42.6 3.17,42.43 2.4,42.38 1.75,42.5 1.45,42.6 0.7,42.85 0.65,42.7 -0.05,42.7 -0.7,42.9 -1.4,43.05 -1.78,43.36 -1.45,43.6 -1.25,44.5 -1.1,45.3 -1.05,45.55 -1.2,45.9 -1.15,46.3 -1.8,46.5 -2.15,46.9 -2.1,47.25 -2.5,47.3 -2.9,47.55 -3.4,47.7 -4.3,47.8 -4.7,48.05 -4.3,48.25 -4.75,48.4 -4.6,48.6 -3.6,48.7 -3.1,48.85 -2.7,48.55 -2,48.65 -1.5,48.65 -1.6,49.2 -1.9,49.7 -1.25,49.7 -1.2,49.35 -0.3,49.3 0.15,49.5 0.2,49.7 1.1,49.95 1.5,50.2 1.58,50.85 2.5,51.08 2.65,50.8 3.2,50.75 3.6,50.5 4.15,50.28 4.15,49.98 4.85,50.15 4.87,49.8 5.45,49.5 5.82,49.55 6.37,49.47 6.55,49.42 6.73,49.17 7.05,49.12 7.45,49.17 7.92,49.05 8.23,48.97 7.8,48.52 7.57,48.03 7.52,47.72 7.59,47.59 7.59,47.59 7.51,47.5 7.33,47.44 7.18,47.44 7.13,47.5 6.99,47.5 6.88,47.36 7.05,47.33 6.86,47.17 6.7,47.07 6.64,47 6.43,46.93 6.43,46.76 6.11,46.58 6.06,46.41 6.12,46.32 6.11,46.25 5.97,46.21 5.96,46.13 6.14,46.14 6.24,46.21 6.3,46.25 6.24,46.32 6.33,46.41 6.52,46.46 6.8,46.39 6.86,46.28 6.8,46.13 6.88,46.05 7.04,45.92 6.8,45.83 6.88,45.68 7,45.64 7,45.5 7.18,45.41 7.13,45.25 6.95,45.17 6.63,45.11 6.66,45.02 6.76,44.91 7.02,44.84 7.06,44.69 6.96,44.65 6.85,44.53 6.92,44.42 6.89,44.36 7,44.24 7.35,44.12 7.67,44.17 7.65,43.97 7.53,43.78','9.4,43 9.5,42.6 9.55,42.1 9.25,41.4 8.8,41.6 8.6,42 8.6,42.4 9,42.65 9.3,42.7']};
+const NEAR=['2.5,51.08 3.4,51.4 4.1,52.0 4.7,52.95 5.4,53.2 7.0,53.33 7.5,52 7,50 6,49.4 4,49.7 2.6,50.7','8.65,54.85 8.1,55.5 8.1,56.6 9.5,57.2 10.5,57.6 10.3,56.5 10.8,56.2 9.9,55.6 9.6,55.2 9.5,54.7','14.1,53.92 16.5,54.5 18.5,54.8 20,54.4 30,55 30,36 23,36.5 21.2,37.6 20.2,39.5 19.4,40.4 19.4,41.9 18.5,42.4 16.4,43.5 15.2,44.2 14.4,45.3 13.9,44.8 13.55,45.3 13.72,45.59 13.3,46.6 12,47.5 12,50 14,51','3.17,42.5 3.2,41.9 2.1,41.3 0.7,40.7 -0.3,39.5 0.2,38.7 -0.7,37.6 -2,36.8 -5.5,36 -9,37 -9.5,38.7 -8.8,43.2 -1.7,43.4 1,43','-5.7,50 -3.5,50.3 -1,50.7 1.4,51.2 0.6,51.5 1.7,52.6 0.3,53 -0.5,54.5 -2,55.8 -5,56 -3,54 -4.5,53 -5,51.7 -3,51.4','7,37 9.8,37.3 11,37 10.5,36 10,33 0,33 1,36.5'];
+
+const CITY=[['Paris',2.35,48.86],['Berlin',13.4,52.52],['Rom',12.5,41.9],['Wien',16.37,48.21],['Bern',7.44,46.95],['Zürich',8.54,47.38],['München',11.58,48.14],['Hamburg',10,53.55],['Mailand',9.19,45.46],['Lyon',4.84,45.76],['Marseille',5.37,43.33],['Köln',6.96,50.94],['Neapel',14.27,40.85],['Frankfurt',8.68,50.11],['Genf',6.14,46.2],['Innsbruck',11.39,47.29],['Turin',7.68,45.07],['Venedig',12.28,45.48],['Salzburg',13.04,47.8],['Graz',15.44,47.07],['Bordeaux',-0.58,44.84],['Florenz',11.26,43.77],['Palermo',13.36,38.05],['Stuttgart',9.18,48.78],['Nürnberg',11.08,49.45],['Hannover',9.73,52.37],['Leipzig',12.37,51.34],['Nizza',7.24,43.75],['Toulouse',1.44,43.6],['Strassburg',7.75,48.57],['Basel',7.59,47.55],['Chur',9.53,46.85],['Lugano',8.95,46.01],['Sion',7.36,46.23],['Bozen',11.35,46.5],['Grenoble',5.72,45.19],['Freiburg',7.85,47.99],['Klagenfurt',14.31,46.62],['Linz',14.29,48.31],['Goslar',10.43,51.91]],CEN={CH:[8.05,46.78],DE:[10.3,50.75],IT:[12.9,42.75],AT:[14.2,47.55],FR:[2.4,46.7]};
+
+// ---------- Helfer
+const $=(s,e=document)=>e.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const num=v=>{const n=parseFloat(String(v??'').replace(/['’\s]/g,'').replace(',','.'));return isFinite(n)&&n>=0?n:null};
+const fmt=(n,d=0)=>n==null?'–':n.toLocaleString('de-CH',{minimumFractionDigits:d,maximumFractionDigits:d});
+const today=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
+const day=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?`${+m[3]}. ${MON[m[2]-1]||''} ${m[1]}`:''};
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const toast=t=>{const e=$('#toast');($('#crop').open?$('#crop'):dlg.open?dlg:document.body).append(e);e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
+
+// ---------- Speicher: ein Datensatz pro Eintrag, der neuere gewinnt
+const KEY='passrider.v1',KIND=['bike','ride','fuel','service','note','pass','cfg'];
+let R={},owner=null,col=null,cloud='local',queue=Promise.resolve();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');R=s.r||{};owner=s.owner||null}catch{}
+const keep=()=>{RI=null;try{localStorage.setItem(KEY,JSON.stringify({r:R,owner}));return true}catch{return false}};
+const push=r=>{if(!col)return;queue=queue.then(()=>col.doc(r.id).set(r)).then(()=>{if(cloud!=='ok'){cloud='ok'}},()=>{cloud='err'})};
+const put=r=>{r=JSON.parse(JSON.stringify({...r,u:Date.now()}));R[r.id]=r;const ok=keep();push(r);if(!ok&&!col)toast('Speichern ist hier nicht möglich. Bitte sichere deine Daten.');render()};
+const drop=id=>put({id,kind:R[id].kind,del:true});
+const all=k=>Object.values(R).filter(r=>r.kind===k&&!r.del);
+const cfg=()=>R['cfg-set']||{id:'cfg-set',kind:'cfg'};
+async function connect(){
+  try{
+    const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=db&&user&&await user.id();if(!id)return;
+    if(owner&&owner!==id)R={};owner=id;const c=db.collection('data/users/'+id);let first=true;
+    c.onSnapshot(s=>{let ch=false;const seen={};
+      for(const d of s.docs){const r=d.data();seen[d.id]=r;if(KIND.includes(r?.kind)&&(!R[d.id]||r.u>R[d.id].u)){R[d.id]={...r,id:d.id};ch=true}}
+      if(first&&!s.metadata.fromCache){first=false;col=c;cloud='ok';for(const r of Object.values(R))if(!seen[r.id]||r.u>seen[r.id].u)push(r);ch=true}
+      if(ch){keep();render(true)}
+    },()=>{col=null;cloud='local'});
+  }catch{}
+}
+
+// ---------- Berechnungen
+const passes=()=>[...BASE,...all('pass').map(p=>({...p,own:true,reg:'Eigene',d:p.d||[3,3,3,3],txt:p.txt||'',shut:null,land:''}))];
+const lands=()=>cfg().lands?.length?cfg().lands:['CH'],mine=()=>{const l=lands();return passes().filter(p=>p.own||l.includes(p.land))};
+const passOf=id=>passes().find(p=>p.id===id);
+const byDate=(a,b)=>(b.date||'').localeCompare(a.date||'')||b.u-a.u;
+let RI=null;const rides=id=>{if(!RI){RI={};for(const x of all('ride').sort(byDate))(RI[x.passId]??=[]).push(x)}return RI[id]||[]};
+const lvl=d=>{const a=d.reduce((x,y)=>x+y,0)/d.length;return a<=2.3?['Leicht','l']:a<=3.6?['Mittel','m']:['Anspruchsvoll','s']};
+const info=p=>{const r=rides(p.id)[0];return{done:!!r,stars:r?.stars||0,d:r?.diff||p.d,r}};
+const dif=d=>{const[t,c]=lvl(d);return`<span class="sm"><i class="dot" style="background:var(--${c})"></i>${t}</span>`};
+const maybe=p=>{const m=new Date().getMonth()+1;return p.unk&&p.h>1300&&(m>10||m<5)};
+const shutNow=p=>{if(!p.shut)return false;const m=new Date().getMonth()+1,[a,b]=p.shut;return a>b?m>=a||m<=b:m>=a&&m<=b};
+const starTxt=n=>`<span class="st" role="img" aria-label="${n} von 5 Sternen">${'★'.repeat(n)}${'☆'.repeat(5-n)}</span>`;
+const bn=b=>b.nick||b.name;
+const bikes=()=>all('bike').sort((a,b)=>a.arch-b.arch||bn(a).localeCompare(bn(b)));
+const mainBike=()=>{const b=bikes().filter(x=>!x.arch);return b.find(x=>x.id===cfg().bike)||b[0]};
+const logs=b=>[...all('ride'),...all('fuel'),...all('service'),...all('note')].filter(e=>e.bikeId===b);
+const kmNow=b=>Math.max(b.km||0,...logs(b.id).map(e=>e.km||0));
+const season=b=>{const y=today().slice(0,4),k=logs(b.id).filter(e=>e.km);const now=k.filter(e=>e.date.startsWith(y)).map(e=>e.km);if(!now.length)return 0;const old=k.filter(e=>e.date<y).map(e=>e.km);const base=old.length?Math.max(...old):b.km?Math.min(b.km,...now):Math.min(...now);return Math.max(0,Math.max(...now)-base)};
+const use=b=>{let last=null,l=0,L=0,K=0;for(const f of all('fuel').filter(f=>f.bikeId===b.id&&f.km&&f.l).sort((x,y)=>x.km-y.km)){if(last!=null)l+=f.l;if(f.full){if(last!=null&&f.km>last){L+=l;K+=f.km-last}last=f.km;l=0}}return K?L/K*100:null};
+const cost=b=>logs(b.id).filter(e=>e.date.startsWith(today().slice(0,4))).reduce((s,e)=>s+(e.chf||0),0);
+const due=b=>{const o={};for(const s of all('service').filter(s=>s.bikeId===b.id).sort(byDate))if(!o[s.what])o[s.what]=s;const now=kmNow(b);return Object.values(o).flatMap(s=>{const r=[];if(s.nextKm&&s.km!=null){const k=s.km+s.nextKm-now;r.push({k,t:k>0?`${esc(s.what)} in ${fmt(k)} km`:`${esc(s.what)} seit ${fmt(-k)} km fällig`})}
+  if(s.nextMo){const[y,m,d]=s.date.split('-').map(Number),x=new Date(y,m-1+s.nextMo,d),z=Math.round((x-new Date())/864e5);r.push({k:z*20,t:z>0?`${esc(s.what)} bis ${MON[x.getMonth()]} ${x.getFullYear()}`:`${esc(s.what)} ist nach Datum fällig`})}return r}).sort((a,b)=>a.k-b.k)};
+const ranked=()=>{const o=R['cfg-order']?.ids||[],ix=id=>{const i=o.indexOf(id);return i<0?1e4:i};return passes().map(p=>({p,...info(p)})).filter(x=>x.done).sort((a,b)=>b.stars-a.stars||ix(a.p.id)-ix(b.p.id)||a.p.name.localeCompare(b.p.name))};
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt())>>>0;return h};
+const mt=(p,done)=>{let h=hash(p.id),x=()=>(h=(h*1103515245+12345)>>>0,(h>>>8)%100/100),top=8+(2600-Math.min(p.h||1000,2600))/2600*18,pts=[[0,54],[30+x()*30,34+x()*10],[70+x()*20,38+x()*8],[120+x()*60,top],[192+x()*16,top+12+x()*8],[222+x()*26,top+6+x()*12],[320,54]];
+  return`<svg class="mt" viewBox="0 0 320 56" preserveAspectRatio="none" aria-hidden="true"><path d="M${pts.map(q=>q.map(n=>n.toFixed(0)).join(' ')).join('L')}Z" fill="var(--${done?'acc':'idle'})"/></svg>`};
+
+// ---------- Standort: nur auf diesem Gerät, nicht im Konto und nicht in der Sicherung
+let LOC={};try{LOC=JSON.parse(localStorage.getItem('passrider.loc')||'{}')||{}}catch{}
+const loc=()=>LOC.cur&&isFinite(LOC.cur.lat)&&isFinite(LOC.cur.lon)?LOC.cur:null;
+const saveLoc=()=>{try{localStorage.setItem('passrider.loc',JSON.stringify(LOC))}catch{}};
+const canGps=()=>!window.claude&&isSecureContext&&!!navigator.geolocation;
+const kmTo=(p,l=loc())=>{if(!l||!p.lat)return null;const r=Math.PI/180,a=Math.sin((p.lat-l.lat)*r/2)**2+Math.cos(p.lat*r)*Math.cos(l.lat*r)*Math.sin((p.lon-l.lon)*r/2)**2;return 12742*Math.asin(Math.sqrt(a))};
+const away=p=>{const k=kmTo(p);return k==null?'':(k<1?'unter 1':fmt(Math.round(k)))+' km'};
+const nearTown=(lat,lon)=>{const t=TOWN.map(t=>[kmTo(t,{lat,lon}),t.name]).sort((a,b)=>a[0]-b[0])[0];return t[0]<60?'bei '+t[1]:'dein Standort'};
+function setLoc(lat,lon,name,gps){LOC.cur={lat:+lat.toFixed(4),lon:+lon.toFixed(4),name:name||nearTown(lat,lon),gps:!!gps};saveLoc();ui.sug=0;ui.sort='km';render()}
+const locate=quiet=>navigator.geolocation.getCurrentPosition(p=>{setLoc(p.coords.latitude,p.coords.longitude,'',true);if(!quiet)toast('Standort gesetzt, '+loc().name)},e=>{if(quiet)return;toast(e.code===1?'Der Standort ist nicht erlaubt. Du kannst einen Ort eingeben.':'Kein GPS-Signal. Du kannst einen Ort eingeben.');sheet('loc')},{enableHighAccuracy:!quiet,timeout:12000,maximumAge:60000});
+const pin='<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>';
+
+// ---------- Karte
+const PX=l=>(l-3)*69.5,PY=l=>(49-l)*100,poly=s=>s.split(' ').map(q=>{const[a,b]=q.split(',');return PX(+a).toFixed(1)+','+PY(+b).toFixed(1)}).join(' ');
+const shape=(k,at)=>POLY[k].map(l=>`<polygon points="${poly(l)}" ${at}/>`).join('');
+const mapSvg=P=>{const L=lands(),O=Object.keys(LAND).filter(k=>!L.includes(k)),dim='fill="light-dark(#dfe6ea,#1b2c37)" stroke="light-dark(#b3c1ca,#33474f)" stroke-width="1" stroke-linejoin="round" vector-effect="non-scaling-stroke"',hi='fill="light-dark(#fff,#2b4a5d)" stroke="light-dark(#6f8b9b,#7fa3b8)" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"';return`<svg viewBox="0 0 900 700" role="img" aria-label="Karte mit den ausgewählten Ländern und ihren Pässen. Zoomen mit zwei Fingern oder Doppeltippen"><rect x="-4000" y="-4000" width="9000" height="9000" fill="light-dark(#c3dce9,#11242f)"/>${NEAR.map(l=>`<polygon points="${poly(l)}" ${dim}/>`).join('')}${O.map(k=>shape(k,dim)).join('')}${L.map(k=>shape(k,hi)).join('')}${LAKES.map(l=>`<polyline points="${poly(l)}" fill="none" stroke="light-dark(#a9cade,#1c4258)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}<g class="ct">${L.map(k=>`<text class="ln" data-x="${PX(CEN[k][0])}" data-y="${PY(CEN[k][1])}" text-anchor="middle" font-weight="600" fill="var(--ink)" opacity=".75">${LAND[k]}</text>`).join('')}${CITY.map(c=>`<text data-x="${PX(c[1])}" data-y="${PY(c[2])}" text-anchor="middle" fill="var(--soft)">${c[0]}</text>`).join('')}</g><g class="pt">${P.filter(p=>p.lat).map(p=>{const d=info(p).done;return`<circle data-id="${esc(p.id)}" cx="${PX(p.lon).toFixed(1)}" cy="${PY(p.lat).toFixed(1)}" fill="${d?'var(--acc)':'light-dark(#fff,#223b4b)'}" stroke="${d?'var(--acc)':'light-dark(#4f6b7b,#c3d5e0)'}"/>`}).join('')}</g>${loc()?`<circle class="me" cx="${PX(loc().lon)}" cy="${PY(loc().lat)}" fill="#2f8fff" stroke="#fff"/>`:''}<g class="nm"></g></svg>`};
+const landBox=()=>{const q=lands().flatMap(k=>POLY[k]).flatMap(l=>l.split(' ')).map(t=>t.split(',').map(Number));return boxOf(q.map(t=>PX(t[0])),q.map(t=>PY(t[1])),1.06)};
+// Karte mit Fingern: zoomen, schieben, doppeltippen
+const RAT=1.18;
+const boxOf=(x,y,m)=>{const a=Math.min(...x),b=Math.max(...x),c=Math.min(...y),d=Math.max(...y),w=Math.max(b-a,(d-c)*RAT,60)*m;return[(a+b)/2-w/2,(c+d)/2-w/RAT/2,w,w/RAT]};
+const fitBox=P=>{const q=P.filter(p=>p.lat);return q.length?boxOf(q.map(p=>PX(p.lon)),q.map(p=>PY(p.lat)),1.13):landBox()};
+function mapView(box,P,o){const svg=$('svg',box),pts=P.filter(p=>p.lat),fit=landBox(),MIN=34;let v=o.vb?[...o.vb]:[...fit],raf=0;
+  const dots=[...svg.querySelectorAll('.pt circle')],pos=Object.fromEntries(pts.map(p=>[p.id,p]));
+  const draw=()=>{raf=0;const W=box.clientWidth||340,u=v[2]/W;svg.setAttribute('viewBox',v.map(n=>n.toFixed(2)).join(' '));
+    for(const c of dots){const on=c.dataset.id===o.pick;c.setAttribute('r',(on?8:u>2?2.7:u>.9?3.4:4.6)*u);c.setAttribute('stroke-width',(on?3.5:u>2?1:u>.9?1.3:1.6)*u);c.style.stroke=on?'var(--m)':''}
+    const used=[];const free=(x,y,w,h)=>{if(used.some(b=>x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1]))return false;used.push([x,y,w,h]);return true};
+    let h='';if(u<.52)for(const p of pts){const x=PX(p.lon),y=PY(p.lat);if(x<v[0]||x>v[0]+v[2]||y<v[1]||y>v[1]+v[3])continue;const w=p.name.length*6.3*u;const L=x+w+10*u>v[0]+v[2],X=L?x-w-9*u:x+9*u;if(free(X,y-7*u,w,14*u))h+=`<text x="${X.toFixed(2)}" y="${(y+4*u).toFixed(2)}" font-size="${(12.5*u).toFixed(3)}" font-weight="500" fill="var(--ink)" stroke="light-dark(#fff,#182c39)" stroke-width="${(3*u).toFixed(3)}" paint-order="stroke" stroke-linejoin="round">${esc(p.name)}</text>`}
+    $('.nm',svg).innerHTML=h;
+    const me=$('.me',svg);if(me){me.setAttribute('r',6.5*u);me.setAttribute('stroke-width',2.6*u)}
+    if(!o.place)for(const p of pts)used.push([PX(p.lon)-3*u,PY(p.lat)-3*u,6*u,6*u]);
+    for(const t of svg.querySelectorAll('.ct text')){const ln=t.classList.contains('ln'),x=+t.dataset.x,y=+t.dataset.y,w=t.textContent.length*(ln?8:6.4)*u,ok=x>v[0]&&x<v[0]+v[2]&&(!ln||u>.95)&&free(x-w/2,y-10*u,w,13*u);t.style.display=ok?'':'none';t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('font-size',(ln?14:11.5)*u)}
+    const z=v[2]<fit[2]*.97;box.style.touchAction=z?'none':'pan-y';const b=$('.mreset',box),mp=$('.mpass',box);if(b)b.hidden=!z;if(mp)mp.hidden=z||!pts.length;o.save?.(z?[...v]:null)};
+  const go=()=>{raf||=requestAnimationFrame(draw)};
+  const clamp=()=>{v[2]=Math.min(fit[2],Math.max(MIN,v[2]));v[3]=v[2]/RAT;for(const i of[0,1])v[i]=Math.min(fit[i]+fit[i+2]-v[i+2],Math.max(fit[i],v[i]))};
+  const at=(x,y)=>{const b=box.getBoundingClientRect();return[v[0]+(x-b.left)/b.width*v[2],v[1]+(y-b.top)/b.height*v[3],(x-b.left)/b.width,(y-b.top)/b.height]};
+  const zoomAt=(x,y,w)=>{const[a,c,fx,fy]=at(x,y);v[2]=Math.min(fit[2],Math.max(MIN,w));v[3]=v[2]/RAT;v[0]=a-fx*v[2];v[1]=c-fy*v[3];clamp()};
+  const slide=e=>{const s=[...v];if(calm.matches){v=[...e];go();return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/280),q=1-(1-k)**3;v=s.map((n,i)=>n+(e[i]-n)*q);draw();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};const glide=(x,y,w)=>{const s=[...v];zoomAt(x,y,w);const e=[...v];v=s;slide(e)};
+  let g=null,moved=false,last=0,lx=0,ly=0,mouse=null;const T=e=>[...e.touches].map(t=>[t.clientX,t.clientY]);
+  const begin=e=>{const t=T(e);if(t.length===1)g={n:1,x:t[0][0],y:t[0][1],v:[...v]};else if(t.length>1){const x=(t[0][0]+t[1][0])/2,y=(t[0][1]+t[1][1])/2;g={n:2,d:Math.hypot(t[0][0]-t[1][0],t[0][1]-t[1][1])||1,w:v[2],p:at(x,y)};moved=true}};
+  box.addEventListener('touchstart',e=>{if(e.touches.length===1)moved=false;else e.cancelable&&e.preventDefault();begin(e)},{passive:false});
+  box.addEventListener('touchmove',e=>{const t=T(e);if(!g)return;if(t.length>1&&g.n===2){e.cancelable&&e.preventDefault();const b=box.getBoundingClientRect(),x=(t[0][0]+t[1][0])/2,y=(t[0][1]+t[1][1])/2,d=Math.hypot(t[0][0]-t[1][0],t[0][1]-t[1][1]);v[2]=Math.min(fit[2],Math.max(MIN,g.w*g.d/d));v[3]=v[2]/RAT;v[0]=g.p[0]-(x-b.left)/b.width*v[2];v[1]=g.p[1]-(y-b.top)/b.height*v[3];clamp();go()}
+    else if(t.length===1&&g.n===1){const dx=t[0][0]-g.x,dy=t[0][1]-g.y;if(Math.hypot(dx,dy)>7)moved=true;if(v[2]<fit[2]*.97){e.cancelable&&e.preventDefault();const u=v[2]/box.clientWidth;v[0]=g.v[0]-dx*u;v[1]=g.v[1]-dy*u;clamp();go()}}},{passive:false});
+  box.addEventListener('touchend',e=>{if(e.touches.length)begin(e);else g=null});
+  box.addEventListener('wheel',e=>{if(!e.ctrlKey&&v[2]>=fit[2]*.97&&e.deltaY>0)return;if(e.ctrlKey||v[2]<fit[2]*.97){e.preventDefault();zoomAt(e.clientX,e.clientY,v[2]*Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.006));go()}},{passive:false});
+  box.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){moved=false;mouse=[e.clientX,e.clientY,[...v]]}});
+  box.addEventListener('pointermove',e=>{if(!mouse||!(e.buttons&1)){mouse=null;return}const dx=e.clientX-mouse[0],dy=e.clientY-mouse[1];if(Math.hypot(dx,dy)>5)moved=true;const u=v[2]/box.clientWidth;v[0]=mouse[2][0]-dx*u;v[1]=mouse[2][1]-dy*u;clamp();go()});
+  box.addEventListener('click',e=>{if(e.target.closest('.mreset')){slide([...fit]);return}if(moved)return;const n=performance.now();if(n-last<330&&Math.hypot(e.clientX-lx,e.clientY-ly)<30){last=0;glide(e.clientX,e.clientY,v[2]<190?fit[2]:v[2]/3.4);return}last=n;lx=e.clientX;ly=e.clientY;
+    const[x,y]=at(e.clientX,e.clientY),u=v[2]/box.clientWidth;if(o.place){o.place(x,y,svg);go();return}const c=pts.map(p=>[Math.hypot(PX(p.lon)-x,PY(p.lat)-y),p.id]).sort((a,b)=>a[0]-b[0])[0];o.pick=c&&c[0]<26*u?c[1]:null;o.tap(o.pick);go()});
+  draw();return()=>{const s=[...v];v=fitBox(pts);clamp();const t=[...v];v=s;slide(t)}}
+
+
+// ---------- Ansichten
+const ui={tab:'home',view:'list',q:'',reg:'',state:'',dif:'',sug:0,vb:null,sort:loc()?'km':'h',fresh:null,pick:null,log:''};
+const gear=`<button class="liq round" data-sheet="settings" aria-label="Einstellungen"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button>`;
+const opt=(list,v,first)=>(first!=null?`<option value="">${first}</option>`:'')+list.map(x=>{const[a,b]=Array.isArray(x)?x:[x,x];return`<option value="${esc(a)}"${a===v?' selected':''}>${esc(b)}</option>`}).join('');
+const listHtml=()=>{const q=ui.q.trim().toLowerCase();const l=mine().map(p=>({p,...info(p)})).filter(x=>(!q||(x.p.name+' '+x.p.from+' '+x.p.to+' '+x.p.kt+' '+x.p.reg).toLowerCase().includes(q))&&(!ui.reg||x.p.reg===ui.reg)&&(!ui.state||(ui.state==='done')===x.done)&&(!ui.dif||lvl(x.d)[1]===ui.dif)).sort((a,b)=>ui.sort==='km'&&loc()?(kmTo(a.p)??1e5)-(kmTo(b.p)??1e5):ui.sort==='name'?a.p.name.localeCompare(b.p.name):b.p.h-a.p.h);
+  return l.length?`<div class="grid">${l.map(x=>`<button class="card pc" data-sheet="pass" data-arg="${esc(x.p.id)}">${mt(x.p,x.done)}<b>${esc(x.p.name)}</b><span class="soft sm">${fmt(x.p.h)} m${x.p.kt||x.p.reg?', '+esc(x.p.kt||x.p.reg):''}</span>${loc()&&x.p.lat?`<span class="sm" style="font-weight:600">${away(x.p)} entfernt</span>`:''}${x.done?starTxt(x.stars):dif(x.d)}</button>`).join('')}</div>`:`<div class="card">Kein Pass passt zu dieser Auswahl. <button class="btn q" data-act="reset" style="margin-top:12px">Filter zurücksetzen</button></div>`};
+const mapInfo=()=>{const p=ui.pick&&passOf(ui.pick),d=mine().filter(x=>info(x).done).length;return p?`<div style="flex:1"><b>${esc(p.name)}</b><div class="soft sm">${fmt(p.h)} m${p.to?`, ${esc(p.from)} nach ${esc(p.to)}`:''}</div></div><button class="btn" data-sheet="pass" data-arg="${esc(p.id)}">Ansehen</button>`:`<span class="soft sm" style="flex:1">Blau sind deine gefahrenen Pässe (${d}). Namen erscheinen beim Zoomen.</span><button class="btn q" data-act="mpass">Zu den Pässen</button>`};
+const RST='<button class="mreset round" hidden aria-label="Ganze Karte zeigen"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>';
+const mapHtml=()=>`<div class="card" style="padding:10px"><div class="map" id="map">${mapSvg(mine())}${RST}</div><div class="row" id="minfo" style="padding:10px 6px 4px;min-height:66px">${mapInfo()}</div></div>`;
+const mapOn=()=>{const m=$('#map');if(m){const o={pick:ui.pick,vb:ui.vb,save:b=>ui.vb=b,tap:id=>{ui.pick=id;$('#minfo').innerHTML=mapInfo()}};toPass=mapView(m,mine(),o)}};let toPass=null;
+const V={
+home(){const P=mine(),n=P.filter(p=>info(p).done).length,b=mainBike(),seed=today();
+  const c=P.filter(p=>!info(p).done&&!shutNow(p)&&!maybe(p)&&!p.own).sort((a,b)=>loc()?(kmTo(a)??1e5)-(kmTo(b)??1e5):hash(seed+a.id)-hash(seed+b.id)),s=c[ui.sug%Math.max(1,c.length)];
+  return`<header><h1>Passrider</h1><div style="display:flex;gap:8px;justify-content:flex-end"><button class="liq pill" data-${b?'tab="garage"':'sheet="bike"'}><span>${b?esc(bn(b)):'Motorrad'}</span></button>${gear}</div></header>
+  <div style="padding:14px 6px 0"><div style="display:flex;align-items:baseline;gap:10px"><span class="big">${n}</span><span style="font-size:18px">von ${P.length} Pässen</span></div><div class="bar" style="width:190px"><i style="width:${n/P.length*100}%"></i></div></div>
+  <div style="display:flex;gap:8px;padding:16px 2px 0;flex-wrap:wrap"><button class="liq pill" data-act="loc" style="max-width:240px">${pin}<span>${loc()?'Ab '+esc(loc().name.replace(/^bei /,'')):'Mein Standort'}</span></button>${canGps()?'<button class="liq pill" data-sheet="loc">Anderer Ort</button>':''}</div>
+  <div class="card" style="margin-top:32px">${s?`<div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div><span class="soft sm">${loc()?`Am nächsten bei dir, ${away(s)}`:'Dein nächster Pass'}</span><h2 style="font-size:28px;letter-spacing:-.6px;line-height:1.15">${esc(s.name)}</h2><span class="soft">${esc(s.from)} nach ${esc(s.to)}</span></div><span style="white-space:nowrap;padding-top:18px"><span style="font-size:27px;font-weight:300">${fmt(s.h)}</span> m</span></div><div style="margin:12px 0 14px">${mt(s,false)}</div><div class="row">${dif(s.d)}<div style="display:flex;gap:8px"><button class="btn q" data-act="next">Anderer</button><button class="btn" data-sheet="pass" data-arg="${s.id}">Ansehen</button></div></div>`:'<h2>Alles gefahren, was gerade offen ist</h2><p class="soft">Stark. Trage eigene Pässe ein oder warte auf die nächste Saison.</p>'}</div>
+  <h2 class="sec">Alle Pässe</h2><div class="lands" role="group" aria-label="Länder auswählen">${Object.entries(LAND).map(([k,t])=>{const q=POLY[k].flatMap(l=>l.split(' ')).map(z=>z.split(',').map(Number)),x=q.map(z=>PX(z[0])),y=q.map(z=>PY(z[1])),a=Math.min(...x),c=Math.min(...y),w=Math.max(...x)-a,h=Math.max(...y)-c,m=Math.max(w,h),on=lands().includes(k);return`<button data-act="land" data-arg="${k}" aria-pressed="${on}"${ui.fresh===k?' class="fresh"':''}><span class="orb liq"><svg viewBox="${a+w/2-m/2} ${c+h/2-m/2} ${m} ${m}" aria-hidden="true">${shape(k,'vector-effect="non-scaling-stroke"')}</svg></span><span>${t}</span></button>`}).join('')}</div><div class="tools"><div class="seg liq" id="vs" style="--n:2;--i:${ui.view==='map'?1:0}"><i class="drop"></i><button data-act="view" data-arg="list" aria-pressed="${ui.view==='list'}">Liste</button><button data-act="view" data-arg="map" aria-pressed="${ui.view==='map'}">Karte</button></div>
+  ${ui.view==='list'?`<input id="q" type="search" placeholder="Pass, Ort oder Region suchen" aria-label="Pass suchen" value="${esc(ui.q)}"><select id="reg" aria-label="Region">${opt([...new Set(P.map(p=>p.reg))],ui.reg,'Alle Regionen')}</select><select id="dif" aria-label="Schwierigkeit">${opt([['l','Leicht'],['m','Mittel'],['s','Anspruchsvoll']],ui.dif,'Jede Stufe')}</select><select id="state" aria-label="Status">${opt([['open','Noch nicht gefahren'],['done','Gefahren']],ui.state,'Alle')}</select><select id="sort" aria-label="Sortieren">${opt([['km','Nach Entfernung'],['h','Nach Höhe'],['name','Nach Name']],ui.sort==='km'&&!loc()?'h':ui.sort)}</select>`:''}</div>
+  <button class="btn q on" style="width:100%;margin-bottom:12px;border-color:var(--on2)" data-sheet="ownpass">Eigenen Pass hinzufügen</button><div id="list">${ui.view==='list'?listHtml():mapHtml()}</div>`},
+rank(){const l=ranked(),P=mine();return`<header><h1>Rangliste</h1>${gear}</header><p style="padding:4px 4px 84px">Nur deine Sterne zählen.</p>
+  ${l.length?l.map((x,i)=>{const up=l[i-1]?.stars===x.stars,dn=l[i+1]?.stars===x.stars;return`<div class="card item"><span style="font-size:27px;font-weight:300;width:34px;text-align:center">${i+1}</span><div><button data-sheet="pass" data-arg="${esc(x.p.id)}" style="border:0;background:none;padding:4px 0;text-align:left;width:100%"><b style="display:block">${esc(x.p.name)}</b>${starTxt(x.stars)}<br>${dif(x.d)}</button></div>${up||dn?`<span style="display:flex">${[[up,-1,'höher','M6 15l6-6 6 6'],[dn,1,'tiefer','M6 9l6 6 6-6']].map(q=>`<button class="round" style="border:0;background:none;${q[0]?'':'visibility:hidden'}" data-act="move" data-arg="${esc(x.p.id)}" data-by="${q[1]}" aria-label="${esc(x.p.name)} ${q[2]}"><svg class="i" viewBox="0 0 24 24"><path d="${q[3]}"/></svg></button>`).join('')}</span>`:''}</div>`}).join('')+(l.some((x,i)=>l[i+1]?.stars===x.stars)?'<p class="sm" style="color:var(--on2);padding:4px 6px">Bei gleich vielen Sternen bestimmst du die Reihenfolge mit den Pfeilen.</p>':''):`<div class="card"><h2 style="font-size:22px">Noch leer</h2><p class="soft" style="margin:6px 0 14px">Hake deinen ersten Pass ab und gib ihm Sterne. Dann entsteht hier deine Rangliste.</p><button class="btn" data-sheet="ride">Pass abhaken</button></div>`}
+  <h2 class="sec">Fortschritt nach Land</h2><div class="card">${[...lands(),''].map(k=>{const a=P.filter(p=>(p.land||'')===k);if(!a.length)return'';const row=(t,q,big)=>{const d=q.filter(p=>info(p).done).length;return`<div class="row" style="margin:${big?'10px 0 5px':'8px 0 4px'}"><span${big?' style="font-weight:600;font-size:17px"':' class="sm"'}>${t}</span><span class="soft${big?'':' sm'}">${d} von ${q.length}</span></div><div class="bar" style="background:var(--line)"><i style="width:${d/q.length*100}%"></i></div>`};return row(LAND[k]||'Eigene Pässe',a,1)+(k?`<details style="margin-bottom:14px"><summary class="soft sm" style="min-height:44px;line-height:44px;cursor:pointer">Nach Region</summary>${[...new Set(a.map(p=>p.reg))].map(g=>row(g,a.filter(p=>p.reg===g))).join('')}</details>`:'')}).join('')}</div>`},
+diary(){const T={ride:'Fahrten',fuel:'Tanken',service:'Service',note:'Notizen'},l=Object.keys(T).filter(k=>!ui.log||ui.log===k).flatMap(all).sort(byDate);let y='';
+  return`<header><h1>Tagebuch</h1>${gear}</header><div style="height:92px"></div><select id="log" aria-label="Einträge filtern" style="margin-bottom:14px">${opt(Object.entries(T),ui.log,'Alle Einträge')}</select>
+  ${l.length?l.map(e=>{const b=R[e.bikeId],p=e.kind==='ride'&&passOf(e.passId),Y=(e.date||'').slice(0,4),h=Y!==y?`<h2 class="sec">${esc(y=Y)}</h2>`:'';
+    const t=p?esc(p.name):e.kind==='ride'?'Pass':e.kind==='fuel'?`Getankt, ${fmt(e.l,1)} l`:e.kind==='service'?'Service: '+esc(e.what):esc(e.title||'Notiz');
+    return h+`<button class="card item" data-sheet="${e.kind}" data-id="${esc(e.id)}"><div><span class="soft sm">${day(e.date)}</span><b style="display:block">${t}</b>${e.kind==='ride'?starTxt(e.stars)+'<br>':''}<span class="soft sm">${[e.km!=null&&fmt(e.km)+' km',e.chf!=null&&'Fr. '+fmt(e.chf,2),b&&!b.del&&esc(bn(b))].filter(Boolean).join(', ')}</span>${e.note?`<p class="sm" style="margin-top:4px;white-space:pre-line;overflow-wrap:anywhere">${esc(e.note)}</p>`:''}</div></button>`}).join(''):`<div class="card"><h2 style="font-size:22px">Deine Geschichte beginnt hier</h2><p class="soft" style="margin:6px 0 14px">Fahrten, Tankstopps, Service und Notizen landen nach Datum in diesem Tagebuch.</p><button class="btn" data-sheet="add">Ersten Eintrag machen</button></div>`}`},
+garage(){const l=bikes(),mb=mainBike();return`<header><h1>Garage</h1>${gear}</header><div style="height:100px"></div>${l.map(b=>{const n=new Set(all('ride').filter(r=>r.bikeId===b.id).map(r=>r.passId)).size,u=use(b),d=due(b);return`<section class="card" style="margin-bottom:14px${b.arch?';opacity:.8':''}">${b.photo&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.photo)?`<img class="photo" alt="${esc(bn(b))}" src="${b.photo}">`:''}<div class="row" style="flex-wrap:nowrap"><div><h2 style="font-size:23px;line-height:1.2">${esc(bn(b))}</h2>${b.nick?`<span style="display:block">${esc(b.name)}</span>`:''}<span class="soft sm">${[b.year,b.ccm&&fmt(b.ccm)+' cm³',b.ps&&b.ps+' PS',b.a2&&'35 kW',b.kg&&fmt(b.kg)+' kg'+(b.dry?' trocken':''),b.arch?'archiviert':b.id===mb?.id?'Standard':''].filter(Boolean).map(esc).join(', ')}</span></div><button class="btn q" data-sheet="bike" data-id="${esc(b.id)}">Ändern</button></div>
+  <div class="facts"><div><span class="soft sm">Kilometerstand</span><b>${kmNow(b)?fmt(kmNow(b))+' km':'–'}</b></div><div><span class="soft sm">Diese Saison</span><b>${fmt(season(b))} km</b></div><div><span class="soft sm">Pässe</span><b>${n}</b></div><div><span class="soft sm">Verbrauch</span><b>${u?fmt(u,1)+' l/100 km':'–'}</b></div><div><span class="soft sm">Tank</span><b>${b.tank?fmt(b.tank,b.tank%1?1:0)+' l':'–'}</b></div><div><span class="soft sm">Reichweite</span><b>${b.tank&&u?'etwa '+fmt(Math.round(b.tank/u*10)*10)+' km':'–'}</b></div><div><span class="soft sm">Kosten dieses Jahr</span><b>Fr. ${fmt(cost(b),2)}</b></div></div>
+  ${b.tank&&!u?'<p class="soft sm" style="margin:-4px 0 12px">Die Reichweite erscheint, sobald du zweimal vollgetankt eingetragen hast.</p>':''}<b style="font-size:15px">Nächster Service</b>${d.length?d.map(x=>`<div class="sm" style="margin-top:4px"><i class="dot" style="background:var(--${x.k<=0?'s':x.k<800?'m':'l'})"></i>${x.t}</div>`).join(''):'<p class="soft sm">Trage einen Service mit Intervall ein, dann erscheint er hier.</p>'}</section>`}).join('')}
+  ${l.length?`<button class="btn q on" style="width:100%;border-color:var(--on2)" data-sheet="bike">Motorrad hinzufügen</button>`:`<div class="card"><h2 style="font-size:22px">Stell dein Motorrad rein</h2><p class="soft" style="margin:6px 0 14px">Dann siehst du Kilometer, Verbrauch, Kosten und den nächsten Service.</p><button class="btn" data-sheet="bike">Motorrad hinzufügen</button></div>`}`}
+};
+function render(soft){
+  const set=cfg().mode;if(set)document.documentElement.dataset.mode=set;else delete document.documentElement.dataset.mode;
+  const a=document.activeElement;if(soft&&a?.id==='q'){$('#list').innerHTML=listHtml();return}
+
+  $('#main').innerHTML=V[ui.tab]();$('#scene').className=ui.tab==='home'?'':'low';
+  document.querySelectorAll('nav [data-tab]').forEach(b=>b.dataset.tab===ui.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));moveTab();
+  mapOn();
+}
+
+// ---------- Glastropfen: gleitet, dehnt sich und federt nach
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function drip(box,from,to){const d=$('.drop',box);if(!d||from===to||calm.matches)return;const pad=parseFloat(getComputedStyle(d).top)||4,n=box.id==='ms'?3:box.id==='vs'?2:4,w=(box.clientWidth-2*pad)/n,a=pad+from*w,b=pad+to*w,s=Math.sign(to-from),px=(l,x)=>({left:l+'px',width:x+'px'});
+  d.getAnimations().forEach(x=>x.cancel());d.animate([{...px(a,w),easing:'ease-in'},{...px(Math.min(a,b)+Math.abs(b-a)*.28,w+Math.abs(b-a)*.44),transform:'scaleY(.9)',offset:.38,easing:'ease-out'},{...px(b+s*5,w-4),transform:'scaleY(1.05)',offset:.7,easing:'ease-in-out'},{...px(b-s*1.5,w),offset:.86},px(b,w)],{duration:520})}
+const TABS=['home','rank','diary','garage'],nav=$('nav');let tabI=0;
+function moveTab(){const i=TABS.indexOf(ui.tab);nav.style.setProperty('--i',i);drip(nav,tabI,i);tabI=i}
+
+
+// ---------- Fenster
+const head=t=>`<div class="row" style="flex-wrap:nowrap;margin-bottom:8px;align-items:flex-start"><h2 id="dt">${t}</h2><button class="btn q" data-act="close" type="button">Schliessen</button></div>`;
+const F=(l,h)=>`<label class="f">${l}${h}</label>`,I=(n,v,x='')=>`<input name="${n}" id="f-${n}" value="${esc(v)}" ${x}>`,N='inputmode="decimal" autocomplete="off"';
+const bikeSel=e=>F('Motorrad',`<select name="bikeId" id="f-bikeId">${opt(bikes().filter(b=>!b.arch||b.id===e.bikeId).map(b=>[b.id,bn(b)]),e.bikeId??mainBike()?.id,bikes().length?null:'Noch keines angelegt')}</select>`);
+const basics=(e,km=true)=>`<div class="two">${F('Datum',I('date',e.date||today(),'type="date" required'))}${km?F('Kilometerstand',I('km',e.km??'',N)):''}</div>`;
+const noteF=e=>F('Notiz',`<textarea name="note" id="f-note" rows="3" maxlength="2000">${esc(e.note)}</textarea>`);
+const acts=e=>`<div class="acts"><button class="btn">Speichern</button>${e.id?`<button type="button" class="btn bad" data-act="del" data-arg="${esc(e.id)}">Löschen</button>`:''}</div>`;
+const maps=(p,app,way,noHw)=>{const C={I:'Italien',F:'Frankreich',A:'Österreich',SLO:'Slowenien'},g=s=>{const m=/ \((I|F|A|SLO)\)$/.exec(s);return m?s.slice(0,m.index)+', '+C[m[1]]:s+(p.land?', '+LAND[p.land]:'')},P=g(p.name),[a,b]=way==='rev'?[p.to,p.from]:[p.from,p.to],E=encodeURIComponent;const one=way==='start'?(p.from?g(p.from):P):null,dest=one||(b?g(b):P),via=one||!b?[]:[g(a),P];
+  return app==='apple'?`https://maps.apple.com/directions?destination=${E(dest)}${via.map(v=>'&waypoint='+E(v)).join('')}&mode=driving${noHw?'&avoid=highways':''}`:`https://www.google.com/maps/dir/?api=1&destination=${E(dest)}${via.length?'&waypoints='+E(via.join('|')):''}&travelmode=driving`};
+const S={
+add:()=>head('Neuer Eintrag')+`<div class="acts">${[['ride','Pass abhaken'],['fuel','Tanken'],['service','Service'],['note','Notiz']].map(([k,t],i)=>`<button class="btn${i?' q':''}" data-sheet="${k}">${t}</button>`).join('')}</div>`,
+pass({arg}){const p=passOf(arg);if(!p)return head('Pass nicht gefunden');const x=info(p),rs=rides(p.id),near=p.lat?passes().filter(q=>q.id!==p.id&&q.lat).map(q=>[Math.hypot((q.lat-p.lat)*111,(q.lon-p.lon)*76),q]).sort((a,b)=>a[0]-b[0]).slice(0,3):[];
+  return head(esc(p.name))+`<p class="soft">${esc(p.from)}${p.to?' nach '+esc(p.to):''}</p><div style="margin:14px 0">${mt(p,x.done)}</div>${p.txt?`<p>${esc(p.txt)}</p>`:''}
+  ${p.note?`<p class="warn">${esc(p.note)}</p>`:''}${maybe(p)?`<p class="warn">Im Winter kann der Pass gesperrt sein. Prüfe den Zustand vor der Fahrt.</p>`:''}${shutNow(p)?`<p class="warn">Um diese Jahreszeit ist der Pass meistens gesperrt.</p>`:''}
+  <div class="facts"><div><span class="soft sm">Höhe</span><b>${fmt(p.h)} m</b></div>${loc()&&p.lat?`<div><span class="soft sm">Entfernung, Luftlinie</span><b>${away(p)}</b></div>`:''}<div><span class="soft sm">${p.land==='CH'?'Kanton':p.own?'Kanton oder Land':'Region'}</span><b>${esc((p.land==='CH'||p.own?p.kt:p.reg)||'–')}${p.land&&p.land!=='CH'?', '+LAND[p.land]:''}</b></div>${p.own?'':`<div><span class="soft sm">Grösste Steigung</span><b>${p.grad?p.grad+' %':'keine Angabe'}</b></div><div><span class="soft sm">Übliche Wintersperre</span><b>${p.shut?MON[p.shut[0]-1]+' bis '+MON[p.shut[1]-1]:p.unk?'keine Angabe':'keine'}</b></div>`}</div>
+  ${p.maut?'<p class="warn">Mautstrasse. Die aktuellen Preise findest du beim Betreiber.</p>':''}<a class="sm" href="${p.land==='CH'||p.own?'https://www.tcs.ch/de/tools/verkehrsinfo-verkehrslage/paesse-in-der-schweiz.php':'https://www.alpenpaesse.de/verkehrsinfo'}" target="_blank" rel="noopener">Ist der Pass offen? ${p.land==='CH'||p.own?'Aktueller Stand beim TCS':'Verkehrsinfo auf alpenpaesse.de'}</a>
+  <h3>${dif(x.d)}</h3><div class="lv">${DIM.map((t,i)=>`<span>${t}</span><div class="bar"><i style="width:${x.d[i]*20}%"></i></div>`).join('')}</div><p class="soft sm" style="margin-top:8px">${x.r?'Nach deiner letzten Bewertung.':p.own?'Startwert, bis du ihn bewertest.':'Unsere Starteinstufung. Sobald du bewertest, gilt deine.'}</p>
+  <h3>Route</h3><div class="two" style="gap:10px"><select id="way" aria-label="Strecke" style="grid-column:1/-1">${opt([['start','Bis zum Passbeginn'],...(p.to?[['full',p.id==='sanetsch'?'Bis zum Stausee':'Ganzer Pass'],...(p.id==='sanetsch'?[]:[['rev','Ganzer Pass, umgekehrt']])]:[])],'start')}</select><label class="chk" style="margin:0;grid-column:1/-1"><input type="checkbox" id="hw">Autobahn meiden</label><a class="btn" id="ap" target="_blank" rel="noopener">Apple Karten</a><a class="btn q" id="go" target="_blank" rel="noopener">Google Maps</a></div><p class="soft sm" id="hwn" style="margin-top:8px" hidden>Bei Google Maps stellst du «Autobahnen vermeiden» in der App selbst ein.</p>
+  <div class="acts"><button class="btn" data-sheet="ride" data-arg="${esc(p.id)}">${x.done?'Nochmals abhaken':'Pass abhaken'}</button>${p.own?`<button class="btn q" data-sheet="ownpass" data-id="${esc(p.id)}">Angaben ändern</button>`:''}</div>
+  ${rs.length?`<h3>Deine Fahrten</h3>${rs.map(r=>`<button class="card item" data-sheet="ride" data-id="${esc(r.id)}"><div>${day(r.date)}<br>${starTxt(r.stars)}</div></button>`).join('')}`:''}
+  ${near.length?`<h3>In der Nähe</h3>${near.map(([k,q])=>`<button class="card item" data-sheet="pass" data-arg="${esc(q.id)}"><div><b>${esc(q.name)}</b><br><span class="soft sm">etwa ${Math.round(k)} km Luftlinie</span></div></button>`).join('')}`:''}`},
+ride({id,arg}){const e=R[id]||{passId:arg},p=passOf(e.passId),d=e.diff||(p?info(p).d:[3,3,3,3]);return head(id?'Fahrt ändern':'Pass abhaken')+`<form>${F('Pass',`<select name="passId" id="f-passId" required>${opt([...new Set([...mine(),...(p?[p]:[])])].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>[p.id,p.name]),e.passId,'Pass wählen')}</select>`)}
+  <fieldset><legend>Deine Sterne (bestimmen den Rang)</legend><div class="stars">${[1,2,3,4,5].map(n=>`<input type="radio" name="stars" id="s${n}" value="${n}"${e.stars===n?' checked':''} required><label for="s${n}" aria-label="${n} Sterne">★</label>`).join('')}</div></fieldset>
+  ${basics(e)}${bikeSel(e)}<h3>Wie anspruchsvoll war er?</h3>${DIM.map((t,i)=>F(t,`<input type="range" min="1" max="5" step="1" name="d${i}" id="f-d${i}" value="${d[i]}">`)).join('')}<p class="soft sm">Links wenig, rechts viel. Das passt nur die Schwierigkeit an, nicht den Rang.</p>${noteF(e)}${acts(e)}</form>`},
+fuel({id}){const e=R[id]||{};return head(id?'Tankstopp ändern':'Tanken')+`<form>${basics(e)}<div class="two">${F('Liter',I('l',e.l??'',N+' required'))}${F('Betrag in Franken',I('chf',e.chf??'',N))}</div><label class="chk"><input type="checkbox" name="full" id="f-full"${e.full===false?'':' checked'}>Vollgetankt</label><p class="soft sm">Der Verbrauch wird von Volltank zu Volltank berechnet, dafür braucht es den Kilometerstand.</p>${bikeSel(e)}${noteF(e)}${acts(e)}</form>`},
+service({id}){const e=R[id]||{};return head(id?'Service ändern':'Service')+`<form>${F('Was wurde gemacht?',`<select name="what" id="f-what">${opt(SVC,e.what)}</select>`)}${basics(e)}<div class="two">${F('Wieder nach km',I('nextKm',e.nextKm??'',N))}${F('Wieder nach Monaten',I('nextMo',e.nextMo??'',N))}</div><p class="soft sm" style="margin-top:6px">Die richtigen Intervalle stehen in deinem Serviceheft.</p>${F('Kosten in Franken',I('chf',e.chf??'',N))}${bikeSel(e)}${noteF(e)}${acts(e)}</form>`},
+note({id}){const e=R[id]||{};return head(id?'Notiz ändern':'Notiz')+`<form>${F('Titel',I('title',e.title,'maxlength="80" required'))}${basics(e)}${bikeSel(e)}${noteF(e)}${acts(e)}</form>`},
+bike({id}){const e=R[id]||{};return head(id?'Motorrad ändern':'Neues Motorrad')+`<form>${F('Modell',I('name',e.name,'maxlength="40" required placeholder="Zum Beispiel MT-07" autocomplete="off"'))}<div id="hits"></div><p class="soft sm" style="margin-top:6px">Tippe dein Modell, dann füllt die Liste den Rest aus. Fehlt es, trägst du die Werte selbst ein.</p>${F('Spitzname, wenn du willst',I('nick',e.nick,'maxlength="24" autocomplete="off"'))}
+  <div class="two">${F('Hubraum in cm³',I('ccm',e.ccm??'',N))}${F('Leistung in PS',I('ps',e.ps??'',N))}${F('Tankinhalt in Liter',I('tank',e.tank??'',N))}${F('Gewicht in kg',I('kg',e.kg??'',N))}${F('Jahrgang',I('year',e.year,N+' maxlength="4"'))}${F('Kilometerstand heute',I('km',e.km??'',N))}</div>
+  <label class="chk"><input type="checkbox" name="dry" id="f-dry"${e.dry?' checked':''}>Gewicht ist trocken, ohne Benzin</label><label class="chk" style="margin-top:0"><input type="checkbox" name="a2" id="f-a2"${e.a2?' checked':''}>Auf 35 kW (48 PS) gedrosselt</label><p class="soft sm">Richtwerte. Verbindlich ist dein Fahrzeugausweis.</p>
+  ${F('Foto','<input type="file" id="f-photo" accept="image/*">')}<img id="pv" class="photo" alt="Neues Foto" hidden style="margin:12px 0 0">${e.photo?'<label class="chk"><input type="checkbox" name="nophoto" id="f-nophoto">Foto entfernen</label>':''}<label class="chk"><input type="checkbox" name="std" id="f-std"${!id&&!mainBike()||id&&mainBike()?.id===id?' checked':''}>Mein Standard-Motorrad</label>${id?`<label class="chk"><input type="checkbox" name="arch" id="f-arch"${e.arch?' checked':''}>Archiviert (verkauft)</label>`:''}${acts(id&&!logs(id).length?e:{})}</form>`},
+ownpass({id}){const e=R[id]||{};return head(id?'Pass ändern':'Eigener Pass')+`<form>${F('Name',I('name',e.name,'maxlength="60" required'))}<div class="two">${F('Höhe in m',I('h',e.h??'',N+' required'))}${F('Kanton oder Land',I('kt',e.kt,'maxlength="20"'))}${F('Von',I('from',e.from,'maxlength="60"'))}${F('Nach',I('to',e.to,'maxlength="60"'))}</div><p style="margin:16px 0 8px;font-weight:500;font-size:15px">Tippe auf die Karte, wo er liegt</p><div class="map" id="pmap">${mapSvg([])}${RST}</div><p class="soft sm" style="margin-top:6px">Mit zwei Fingern zoomst du für mehr Genauigkeit.</p><input type="hidden" name="lat" id="f-lat" value="${esc(e.lat)}"><input type="hidden" name="lon" id="f-lon" value="${esc(e.lon)}">${acts(id&&!rides(id).length?e:{})}</form>`},
+loc:()=>head('Dein Standort')+`<div class="acts" style="margin-top:8px">${canGps()?'<button class="btn" data-act="gps">Mit GPS bestimmen</button>':''}${LOC.home?`<button class="btn q" data-act="home">Zuhause: ${esc(LOC.home.name)}</button>`:''}</div>${F('Ort suchen','<input id="lq" type="search" autocomplete="off" placeholder="Zum Beispiel Luzern">')}<div id="lhits"></div><label class="chk"><input type="checkbox" id="lh"${LOC.home?'':' checked'}>Als Zuhause merken</label><p style="margin:14px 0 8px;font-weight:500;font-size:15px">Oder tippe auf die Karte</p><div class="map" id="lmap">${mapSvg([])}${RST}</div><p class="soft sm" style="margin-top:10px">Die Entfernung ist Luftlinie, auf der Strasse ist es weiter. Dein Standort bleibt auf diesem Gerät.${window.claude?' Echtes GPS funktioniert nur in der Version auf deiner eigenen Webseite.':''}</p>${loc()?'<div class="acts"><button class="btn q" data-act="noloc">Standort entfernen</button></div>':''}`,
+settings:()=>head('Einstellungen')+`<h3>Darstellung</h3><div class="seg" id="ms" style="background:var(--line);--n:3;--i:${['','light','dark'].indexOf(cfg().mode||'')}"><i class="drop"></i>${[['','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([k,t])=>`<button data-act="mode" data-arg="${k}" aria-pressed="${(cfg().mode||'')===k}">${t}</button>`).join('')}</div>
+  <h3>Deine Daten</h3><p>${cloud==='ok'?'Deine Einträge sind in deinem Claude-Konto gespeichert und auf deinen anderen Geräten auch da. Nur du siehst sie.':cloud==='err'?'Das Speichern im Konto hat zuletzt nicht geklappt. Auf diesem Gerät ist alles da. Mach zur Sicherheit eine Sicherung.':'Deine Einträge liegen nur in diesem Browser. Mach ab und zu eine Sicherung, sonst sind sie beim Löschen der Browserdaten weg.'}</p>
+  <div class="acts"><button class="btn" data-act="export">Sicherung erstellen</button><label class="btn q" style="cursor:pointer">Sicherung einlesen<input type="file" id="imp" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;min-height:1px"></label></div><textarea id="dump" rows="5" readonly hidden aria-label="Sicherung als Text" style="margin-top:12px"></textarea>
+  <h3>Über Passrider</h3><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><svg viewBox="0 0 512 512" width="96" height="96" style="border-radius:23px;flex:none" role="img" aria-label="Passrider Symbol"><use href="#icon"/></svg><p class="sm soft">Höhen, Steigungen und Sperrzeiten stammen vom TCS, von Wikipedia und alpenpaesse.de (Stand Dezember 2026). Die Lage auf der Karte ist ungefähr. Motorrad-Daten sind Richtwerte aus Datenbanken und Tests. Ob ein Pass offen ist und was signalisiert ist, zählt immer vor Ort. Bediene die App nur im Stand.</p></div>`
+};
+// ---------- Foto zuschneiden, immer 3:2 und ohne leere Ränder
+const crop=$('#crop'),cv=$('#cv'),C={src:null,z:1,x:0,y:0};
+const cDraw=()=>{const s=C.src;if(!s)return;const b=Math.max(900/s.width,600/s.height),k=b*C.z,w=900/k,h=600/k;C.x=Math.max(w/2,Math.min(s.width-w/2,C.x));C.y=Math.max(h/2,Math.min(s.height-h/2,C.y));cv.getContext('2d').drawImage(s,C.x-w/2,C.y-h/2,w,h,0,0,900,600);$('#cz').value=C.z};
+const cSet=s=>{C.src=s;C.z=1;C.x=s.width/2;C.y=s.height/2;cDraw()};
+async function cropOpen(f){try{const u=URL.createObjectURL(f),i=new Image;i.src=u;await i.decode();const k=Math.min(1,2200/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);cSet(c);crop.showModal()}catch{toast('Dieses Bild lässt sich nicht lesen')}}
+{const ps=new Map;let ref=null;const k=()=>Math.max(900/C.src.width,600/C.src.height)*C.z*cv.clientWidth/900,mid=()=>{const a=[...ps.values()],x=a.reduce((s,p)=>s+p[0],0)/a.length,y=a.reduce((s,p)=>s+p[1],0)/a.length;return{x,y,d:a.length>1?Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1:0}};
+const set=()=>{ref=ps.size?mid():null};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ps.set(e.pointerId,[e.clientX,e.clientY]);set()});
+cv.addEventListener('pointermove',e=>{if(!ps.has(e.pointerId)||!C.src)return;ps.set(e.pointerId,[e.clientX,e.clientY]);const m=mid(),b=cv.getBoundingClientRect(),q=k(),px=C.x+(ref.x-b.left-b.width/2)/q,py=C.y+(ref.y-b.top-b.height/2)/q;if(m.d&&ref.d)C.z=Math.max(1,Math.min(5,C.z*m.d/ref.d));const q2=k();C.x=px-(m.x-b.left-b.width/2)/q2;C.y=py-(m.y-b.top-b.height/2)/q2;ref=m;cDraw()});
+for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>{ps.delete(e.pointerId);set()});
+cv.addEventListener('wheel',e=>{e.preventDefault();C.z=Math.max(1,Math.min(5,C.z*Math.exp(-e.deltaY*.002)));cDraw()},{passive:false});
+$('#cz').addEventListener('input',e=>{C.z=+e.target.value;cDraw()})}
+const keepLoc=(lat,lon,name)=>{const h=$('#lh')?.checked;setLoc(lat,lon,name);if(h){LOC.home={...LOC.cur};saveLoc()}dlg.close();toast('Standort gesetzt, '+loc().name)};
+const towns=q=>{const w=norm(q).trim();$('#lhits').innerHTML=w?TOWN.map((t,i)=>[t,i,norm(t.name)]).filter(x=>x[2].includes(w)).sort((a,b)=>b[2].startsWith(w)-a[2].startsWith(w)).slice(0,6).map(([t,i])=>`<button type="button" class="card item" style="margin:8px 0 0;min-height:48px;padding:10px 15px" data-act="town" data-arg="${i}">${esc(t.name)}</button>`).join('')||'<p class="soft sm" style="margin-top:8px">Diesen Ort kenne ich nicht. Nimm den nächsten grösseren oder tippe auf die Karte.</p>':''};
+const dlg=$('#dlg');let cur=null,photo=null;
+function sheet(n,a={}){cur={n,a};photo=null;$('#body').innerHTML=S[n](a);if(!dlg.open)dlg.showModal();dlg.scrollTop=0;if(n==='pass')links();if(n==='ownpass')placeMap(a.id);if(n==='loc')mapView($('#lmap'),[],{pick:null,place:(x,y)=>keepLoc(49-y/100,x/69.5+3)})}
+function placeMap(id){const e=R[id];const mark=(x,y,svg)=>{let c=$('.mk',svg);if(!c){c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('class','mk');c.setAttribute('fill','var(--m)');c.setAttribute('stroke','#fff');c.setAttribute('vector-effect','non-scaling-stroke');svg.append(c)}c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',svg.viewBox.baseVal.width/42)};
+  mapView($('#pmap'),[],{pick:null,place:(x,y,svg)=>{$('#f-lon').value=(x/69.5+3).toFixed(4);$('#f-lat').value=(49-y/100).toFixed(4);mark(x,y,svg);snap()}});if(e?.lat)mark(PX(e.lon),PY(e.lat),$('#pmap svg'))}
+const links=()=>{const p=passOf(cur.a.arg),w=$('#way')?.value,h=$('#hw')?.checked;if(!p||!w)return;$('#ap').href=maps(p,'apple',w,h);$('#go').href=maps(p,'google',w,h);$('#hwn').hidden=!h};
+
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g,'');
+const hits=q=>{const w=norm(q).split(' ').filter(Boolean),l=w.length?BIKES.map((b,i)=>[b,i,norm(b.name).replace(/ /g,'')]).filter(x=>w.every(t=>x[2].includes(t))).slice(0,7):[];$('#hits').innerHTML=l.map(([b,i])=>`<button type="button" class="card item" style="margin:8px 0 0;padding:10px 14px" data-act="pickBike" data-arg="${i}"><div><b>${esc(b.name)}</b><br><span class="soft sm">${fmt(b.ccm)} cm³, ${b.ps} PS, ${b.kg} kg${b.dry?' trocken':''}</span></div></button>`).join('')};
+// ---------- Aktionen
+const ACT={
+turn(){const s=C.src,c=document.createElement('canvas');c.width=s.height;c.height=s.width;const g=c.getContext('2d');g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(s,0,0);cSet(c)},
+cropNo(){$('#f-photo').value='';crop.close()},
+cropOk(){for(const q of[.8,.65,.5,.35]){photo=cv.toDataURL('image/jpeg',q);if(photo.length<170000)break}const p=$('#pv');p.src=photo;p.hidden=false;const n=$('#f-nophoto');if(n)n.checked=false;crop.close();toast('Foto passt. Vergiss das Speichern nicht.')},
+close:()=>dlg.close(),next(){ui.sug++;render()},mpass(){toPass?.()},loc(){canGps()?(toast('Ich suche deinen Standort'),locate()):sheet('loc')},gps(){dlg.close();ACT.loc()},town(i){const t=TOWN[i];keepLoc(t.lat,t.lon,t.name)},home(){const h=LOC.home;setLoc(h.lat,h.lon,h.name);dlg.close();toast('Ab '+h.name)},noloc(){delete LOC.cur;saveLoc();ui.sort='h';dlg.close();render()},view(a){const o=ui.view;ui.view=a;render();drip($('#vs'),o==='map'?1:0,a==='map'?1:0);if(a==='map')$('.tools').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},land(k){let l=lands();l=l.includes(k)?l.filter(x=>x!==k):[...l,k];if(!l.length){toast('Mindestens ein Land bleibt ausgewählt');return}ui.reg='';ui.pick=null;ui.vb=null;ui.fresh=k;put({...cfg(),lands:Object.keys(LAND).filter(x=>l.includes(x))});ui.fresh=null},reset(){ui.q=ui.reg=ui.state=ui.dif='';render()},
+move(id,b){const l=ranked().map(x=>x.p.id),i=l.indexOf(id),j=i+ +b.dataset.by;[l[i],l[j]]=[l[j],l[i]];put({id:'cfg-order',kind:'cfg',ids:l})},
+del(id,b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen?';return}drop(id);dlg.close();toast('Gelöscht')},
+mode(a){const M=['','light','dark'],o=M.indexOf(cfg().mode||'');put({...cfg(),mode:a});sheet('settings');drip($('#ms'),o,M.indexOf(a))},
+pickBike(i){const b=BIKES[i];$('#f-name').value=b.name.replace(/ \(.*\)$/,'');for(const k of['ccm','ps','tank','kg'])$('#f-'+k).value=b[k]??'';$('#f-dry').checked=b.dry;$('#f-a2').checked=false;$('#hits').innerHTML='';toast(b.tank?'Werte übernommen':'Übernommen. Den Tankinhalt trägst du bitte selbst ein.')},
+async export(){const data=JSON.stringify({app:'passrider',v:1,at:today(),r:Object.values(R).filter(r=>!r.del)});
+  if(!window.claude){const name=`passrider-sicherung-${today()}.json`,f=new File([data],name,{type:'application/json'});try{if(navigator.canShare?.({files:[f]})&&matchMedia('(pointer:coarse)').matches)await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}put({...cfg(),saved:today()});toast('Sicherung erstellt');return}catch(e){if(e.name==='AbortError')return}}
+  try{const d=await claude.use('downloads');if(d){await d.save({filename:`passrider-sicherung-${today()}.json`,data});put({...cfg(),saved:today()});toast('Sicherung erstellt');return}}catch{}
+  const t=$('#dump');if(t){t.hidden=false;t.value=data;t.focus();t.select()}try{await navigator.clipboard.writeText(data);toast('Sicherung kopiert. Füge sie in eine Notiz ein.')}catch{toast('Kopiere den Text unten in eine Notiz.')}}
+};
+document.addEventListener('click',e=>{
+  if(e.target===dlg){dlg.close();return}
+  const b=e.target.closest('[data-act],[data-sheet],[data-tab]');
+  if(b){const d=b.dataset;if(d.act)ACT[d.act](d.arg,b);else if(d.sheet)sheet(d.sheet,{id:d.id,arg:d.arg});else{ui.tab=d.tab;render();scrollTo(0,0)}return}
+
+});
+$('#splash').addEventListener('click',e=>e.currentTarget.remove());$('#splash').addEventListener('animationend',e=>{if(e.animationName==='out'&&e.target===e.currentTarget)e.currentTarget.remove()});
+document.addEventListener('input',e=>{if(e.target.id==='f-name'&&cur?.n==='bike')hits(e.target.value);if(e.target.id==='lq')towns(e.target.value);if(e.target.id==='q'){ui.q=e.target.value;$('#list').innerHTML=listHtml()}snap()});
+document.addEventListener('change',async e=>{const t=e.target;
+  if(t.id==='sort'&&t.value==='km'&&!loc()){t.value=ui.sort;ACT.loc()}
+  else if(['reg','state','dif','sort'].includes(t.id)){ui[t.id]=t.value;$('#list').innerHTML=listHtml()}
+  else if(t.id==='log'){ui.log=t.value;render()}
+  else if(t.id==='way'||t.id==='hw')links();
+  else if(t.id==='f-passId'&&!cur.a.id){const p=passOf(t.value);if(p)info(p).d.forEach((v,i)=>$('#f-d'+i).value=v)}
+  else if(t.id==='f-a2'){const p=$('#f-ps'),n=num(p.value);if(t.checked){if(n>48){t.dataset.open=p.value;p.value='48'}}else{const o=t.dataset.open||R[cur.a.id]?.psOpen;if(o)p.value=o}}
+  else if(t.id==='f-photo'&&t.files[0])await cropOpen(t.files[0]);
+  else if(t.id==='imp'&&t.files[0])try{const j=JSON.parse(await t.files[0].text());if(j.app!=='passrider'||!Array.isArray(j.r))throw 0;let n=0;for(const r of j.r)if(r&&KIND.includes(r.kind)&&/^[\w-]{3,60}$/.test(r.id)&&(!R[r.id]||R[r.id].del||r.u>R[r.id].u)){R[r.id]={...r,u:Date.now()};push(R[r.id]);n++}keep();render();toast(n?`${n} Einträge eingelesen`:'Alles war schon da')}catch{toast('Das ist keine Passrider-Sicherung')}
+});
+document.addEventListener('submit',e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),{n,a}=cur,o=R[a.id]||{},id=a.id;
+  const bad=['km','l','chf','h','nextKm','nextMo','ccm','ps','tank','kg'].find(k=>f[k]&&num(f[k])==null);if(bad){toast('Bitte gib eine Zahl ein');$('#f-'+bad).focus();return}
+  const c={date:f.date,km:num(f.km),bikeId:f.bikeId||null,note:(f.note||'').trim()};let r,msg='Gespeichert';
+  if(n==='ride'){r={...c,passId:f.passId,stars:+f.stars,diff:[0,1,2,3].map(i=>+f['d'+i])};if(!id&&!rides(f.passId).length)msg=passOf(f.passId).name+' ist geschafft'}
+  if(n==='fuel'){if(!num(f.l)){toast('Wie viele Liter waren es?');$('#f-l').focus();return}r={...c,l:num(f.l),chf:num(f.chf),full:!!f.full}}
+  if(n==='service')r={...c,what:f.what,chf:num(f.chf),nextKm:num(f.nextKm),nextMo:num(f.nextMo)};
+  if(n==='note')r={...c,title:f.title.trim()};
+  if(n==='bike')r={name:f.name.trim(),nick:(f.nick||'').trim(),year:f.year.trim(),ccm:num(f.ccm),ps:num(f.ps),psOpen:f.a2?num($('#f-a2').dataset.open)||o.psOpen||null:null,a2:!!f.a2,tank:num(f.tank),kg:num(f.kg),dry:!!f.dry,km:num(f.km),arch:!!f.arch,photo:photo||(f.nophoto?null:o.photo)||null};
+  if(n==='ownpass')r={name:f.name.trim(),h:num(f.h),kt:f.kt.trim(),from:f.from.trim(),to:f.to.trim(),lat:+f.lat||null,lon:+f.lon||null};
+  const k=n==='ownpass'?'pass':n,rec={...r,kind:k,id:id||uid(k+'-')};put(rec);if(n==='bike'&&f.std&&!f.arch)put({...cfg(),bike:rec.id});
+  dlg.close();if(n==='bike')ui.tab='garage';render();toast(msg)});
+dlg.addEventListener('close',()=>{cur=null;snap()});
+// Offene Eingaben überstehen eine neue Version der Seite
+const snap=()=>window.claude?.hot?.snapshot?.(()=>({ui,cur,f:cur&&[...document.querySelectorAll('#body form [id]')].filter(x=>x.type!=='file'&&'value'in x).map(x=>[x.id,x.value,x.checked])}));
+const start=d=>{if(d?.ui){Object.assign(ui,d.ui);$('#splash')?.remove()}render();if(d?.cur&&S[d.cur.n]){sheet(d.cur.n,d.cur.a);for(const[i,v,c]of d.f||[]){const x=document.getElementById(i);if(x){if(/checkbox|radio/.test(x.type))x.checked=c;else x.value=v}}}snap();connect();if(canGps()&&loc()?.gps)navigator.permissions?.query({name:'geolocation'}).then(p=>p.state==='granted'&&locate(true),()=>{})};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="g1" x2="0" y2="1"><stop stop-color="#bcd1df"/><stop offset=".6" stop-color="#f5e0d7"/></linearGradient>
+<symbol id="icon" viewBox="0 0 512 512"><path fill="url(#g1)" d="M0 0h512v512H0z"/><circle cx="398" cy="206" r="34" fill="#fff7ef"/><path d="M0 322L70 262 112 288 176 222 250 300 330 254 388 288 452 232 512 274V512H0Z" fill="#b3c6d2"/><path d="M0 392L92 312 132 336 238 196 286 250 314 234 418 346 456 322 512 366V512H0Z" fill="#6f9ab2"/><path d="M0 408C100 350 176 362 256 358 352 354 430 368 512 398V512H0Z" fill="#2c566d"/><clipPath id="ic"><path d="M0 408C100 350 176 362 256 358 352 354 430 368 512 398V512H0Z"/></clipPath><g clip-path="url(#ic)"><g transform="translate(256 357) scale(1.02 .62) translate(-195 -469.2)"><path d="M115.5 909.4L122.6 890.6L130.1 873.4L137.8 857.4L145.4 842.7L153.0 829.1L160.5 816.5L167.6 804.7L174.4 793.7L180.7 783.3L186.4 773.6L191.6 764.4L196.1 755.8L199.8 747.6L202.8 739.9L205.1 732.5L206.5 725.5L207.2 718.7L207.1 712.1L206.1 705.6L204.3 699.1L201.6 692.6L198.0 686.1L193.4 679.5L187.8 672.8L181.4 666.2L174.2 659.5L166.3 652.9L157.9 646.4L148.9 639.5L140.6 633.0L132.8 626.6L125.6 620.5L119.2 614.5L113.7 608.7L109.0 603.1L105.3 597.6L102.5 592.4L100.8 587.3L100.1 582.5L100.4 577.8L101.6 573.3L103.7 569.0L106.7 564.8L110.5 560.9L114.9 557.1L120.0 553.5L125.5 550.1L131.5 546.8L137.8 543.7L144.3 540.7L151.0 537.8L157.7 535.0L164.4 532.3L171.1 529.8L177.5 527.3L183.8 524.9L189.7 522.6L195.3 520.4L200.4 518.3L205.1 516.2L209.4 514.2L213.1 512.3L216.2 510.4L218.8 508.6L220.9 506.9L222.4 505.2L223.4 503.6L223.8 502.0L223.7 500.5L223.2 499.0L222.2 497.5L220.8 496.1L219.1 494.8L217.0 493.5L214.7 492.2L212.2 491.0L209.6 489.8L206.8 488.6L204.1 487.5L201.3 486.4L198.6 485.4L196.0 484.4L193.5 483.4L191.2 482.4L189.1 481.5L187.3 480.6L185.7 479.8L184.4 478.9L183.4 478.1L183.1 477.3L183.3 476.6L183.8 475.9L184.4 475.2L185.3 474.5L186.3 473.8L187.3 473.2L188.2 472.6L189.2 472.0L190.0 471.5L190.8 470.9L191.4 470.4L191.9 469.9L192.3 469.4L192.4 468.9L192.5 468.4L192.6 468.0L192.7 467.5L192.8 467.1L192.8 466.7L192.9 466.3L197.1 466.3L197.2 466.7L197.2 467.1L197.3 467.5L197.4 468.0L197.5 468.4L197.6 468.9L197.6 469.4L197.4 469.9L197.1 470.4L196.7 470.9L196.1 471.5L195.5 472.0L194.7 472.6L194.0 473.2L193.2 473.9L192.5 474.5L191.9 475.2L191.5 475.9L191.3 476.6L191.4 477.3L191.9 478.1L193.2 478.9L194.8 479.7L196.7 480.5L198.8 481.4L201.2 482.3L203.8 483.3L206.6 484.2L209.6 485.2L212.6 486.3L215.8 487.3L219.0 488.5L222.2 489.6L225.3 490.8L228.3 492.1L231.1 493.3L233.7 494.7L235.9 496.1L237.9 497.5L239.5 499.0L240.6 500.5L241.3 502.2L241.4 503.8L241.1 505.5L240.1 507.3L238.7 509.2L236.6 511.1L234.0 513.1L230.8 515.2L227.1 517.3L223.0 519.5L218.3 521.8L213.4 524.1L208.1 526.5L202.5 529.0L196.8 531.6L191.0 534.3L185.1 537.0L179.4 539.8L173.9 542.7L168.6 545.7L163.7 548.7L159.2 551.8L155.3 555.0L152.0 558.2L149.3 561.6L147.3 564.9L146.1 568.4L145.6 571.9L146.0 575.6L147.2 579.3L149.2 583.1L152.1 587.1L155.9 591.2L160.5 595.4L166.0 599.8L172.3 604.3L179.3 609.1L187.2 614.0L195.7 619.1L204.8 624.4L214.4 629.8L225.0 635.9L235.4 642.4L245.7 649.2L255.6 656.4L265.1 664.1L274.1 672.3L282.3 681.0L289.7 690.4L296.2 700.3L301.7 710.9L306.0 722.0L309.2 733.6L311.2 745.7L312.1 758.2L312.1 771.1L311.1 784.3L309.5 797.7L307.2 811.4L304.6 825.3L301.7 839.3L298.8 853.4L295.9 867.5L293.3 881.5L291.1 895.2L289.4 908.7L288.2 921.8L287.5 934.4L287.5 946.5Z" fill="#fbfcfd"/><path d="M123.5 911.2L130.2 892.6L137.2 875.5L144.5 859.7L151.9 845.1L159.2 831.4L166.4 818.7L173.4 806.8L180.0 795.7L186.2 785.2L191.9 775.3L196.9 765.9L201.4 757.1L205.1 748.7L208.0 740.7L210.2 733.1L211.5 725.9L212.1 718.9L211.8 712.0L210.7 705.3L208.7 698.7L205.8 692.0L202.0 685.4L197.2 678.7L191.5 671.9L184.9 665.2L177.5 658.6L169.5 652.0L161.0 645.5L152.0 638.7L143.6 632.2L135.7 626.0L128.5 619.9L122.1 613.9L116.4 608.2L111.7 602.7L107.9 597.3L105.1 592.1L103.3 587.1L102.5 582.3L102.7 577.7L103.8 573.2L105.9 568.9L108.8 564.8L112.4 560.9L116.8 557.2L121.7 553.6L127.2 550.2L133.1 546.9L139.3 543.8L145.8 540.8L152.4 537.9L159.1 535.1L165.7 532.4L172.3 529.9L178.8 527.4L185.0 525.0L190.9 522.7L196.4 520.5L201.5 518.3L206.2 516.3L210.4 514.3L214.1 512.3L217.2 510.5L219.8 508.7L221.9 506.9L223.3 505.2L224.3 503.6L224.7 502.0L224.6 500.5L224.0 499.0L223.0 497.5L221.6 496.1L219.8 494.8L217.7 493.5L215.4 492.2L212.9 491.0L210.2 489.8L207.4 488.6L204.6 487.5L201.8 486.4L199.1 485.4L196.5 484.3L194.0 483.4L191.7 482.4L189.6 481.5L187.8 480.6L186.2 479.7L184.8 478.9L183.8 478.1L183.5 477.3L183.7 476.6L184.1 475.9L184.8 475.2L185.7 474.5L186.6 473.8L187.6 473.2L188.6 472.6L189.5 472.0L190.3 471.5L191.1 470.9L191.7 470.4L192.2 469.9L192.5 469.4L192.7 468.9L192.8 468.4L192.8 468.0L192.9 467.5L193.0 467.1L193.0 466.7L193.1 466.3L196.9 466.3L197.0 466.7L197.0 467.1L197.1 467.5L197.2 468.0L197.2 468.4L197.3 468.9L197.3 469.4L197.1 469.9L196.8 470.4L196.4 470.9L195.8 471.5L195.2 472.0L194.4 472.6L193.6 473.2L192.9 473.9L192.1 474.5L191.5 475.2L191.1 475.9L190.9 476.6L191.0 477.3L191.5 478.1L192.8 478.9L194.3 479.7L196.2 480.5L198.3 481.4L200.7 482.3L203.3 483.3L206.1 484.2L209.0 485.2L212.1 486.3L215.2 487.4L218.4 488.5L221.5 489.6L224.6 490.8L227.6 492.1L230.4 493.4L232.9 494.7L235.2 496.1L237.1 497.5L238.7 499.0L239.8 500.5L240.4 502.1L240.5 503.8L240.1 505.5L239.2 507.3L237.7 509.2L235.6 511.1L232.9 513.1L229.7 515.1L226.0 517.2L221.8 519.4L217.2 521.7L212.2 524.0L206.8 526.5L201.2 529.0L195.5 531.5L189.6 534.2L183.7 536.9L178.0 539.7L172.4 542.6L167.0 545.6L162.1 548.6L157.5 551.7L153.5 554.9L150.1 558.2L147.3 561.5L145.3 564.9L144.0 568.4L143.5 572.0L143.8 575.7L144.9 579.4L146.9 583.3L149.7 587.3L153.5 591.5L158.0 595.8L163.5 600.2L169.8 604.8L176.8 609.6L184.6 614.6L193.1 619.7L202.2 625.1L211.8 630.6L222.3 636.7L232.6 643.2L242.7 650.0L252.5 657.1L261.8 664.8L270.5 672.9L278.5 681.6L285.6 690.8L291.8 700.6L297.0 711.0L301.0 721.8L303.9 733.2L305.7 745.0L306.4 757.3L306.0 769.8L304.9 782.7L303.0 795.9L300.5 809.3L297.7 822.9L294.5 836.7L291.4 850.6L288.3 864.6L285.4 878.5L282.9 892.3L280.9 905.9L279.4 919.1L278.5 932.0L278.2 944.5Z" fill="#7d95a4"/><path d="M198.7 911.4L202.6 895.7L207.0 880.6L211.8 866.0L215.9 867.4L211.2 882.0L207.0 897.0L203.4 912.6ZM231.1 817.0L236.3 804.7L241.0 792.8L245.3 781.3L248.6 782.2L244.4 793.9L239.7 805.9L234.7 818.3ZM255.1 742.6L255.7 732.9L255.3 723.4L253.8 714.3L256.5 714.3L258.1 723.6L258.6 733.1L258.1 743.1ZM239.6 683.6L233.3 675.8L226.2 668.3L218.2 661.0L220.0 660.6L228.1 667.9L235.4 675.4L241.8 683.3ZM184.4 636.5L175.0 630.3L166.1 624.3L157.8 618.5L159.4 618.2L167.6 623.9L176.5 629.9L186.0 636.1ZM134.5 599.0L130.2 594.1L126.8 589.3L124.5 584.7L125.8 584.6L128.2 589.2L131.6 593.9L135.9 598.8ZM124.2 569.2L126.2 565.3L129.0 561.5L132.6 557.9L133.7 557.9L130.1 561.5L127.3 565.3L125.3 569.2ZM150.8 545.6L156.7 542.5L163.0 539.5L169.4 536.6L170.1 536.7L163.8 539.6L157.6 542.6L151.6 545.7ZM192.5 526.9L198.4 524.5L204.0 522.1L209.2 519.8L209.9 519.8L204.7 522.1L199.1 524.5L193.2 527.0ZM224.1 512.1L226.9 510.1L229.1 508.2L230.8 506.4L231.3 506.4L229.7 508.3L227.5 510.1L224.7 512.1ZM231.8 500.3L230.9 498.8L229.6 497.3L227.8 495.8L228.2 495.8L230.0 497.3L231.4 498.8L232.3 500.3ZM218.7 491.0L215.8 489.7L212.8 488.5L209.7 487.4L210.0 487.4L213.1 488.5L216.2 489.7L219.1 491.0ZM199.1 483.5L196.6 482.6L194.2 481.6L192.2 480.7L192.4 480.7L194.5 481.6L196.8 482.6L199.4 483.5ZM187.2 477.7L187.1 476.9L187.3 476.1L187.9 475.4L188.1 475.4L187.6 476.1L187.3 476.9L187.5 477.7ZM190.9 473.0L191.8 472.4L192.6 471.8L193.3 471.2L193.5 471.2L192.8 471.8L191.9 472.4L191.1 473.0Z" fill="#f7f1de"/></g></g><text x="256" y="138" text-anchor="middle" font-size="94" font-weight="600" letter-spacing="-3" fill="#1b2f3d" font-family="-apple-system,'Segoe UI',sans-serif">Passrider</text></symbol></defs></svg>
+<script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})</script>
+</body>
+</html>
